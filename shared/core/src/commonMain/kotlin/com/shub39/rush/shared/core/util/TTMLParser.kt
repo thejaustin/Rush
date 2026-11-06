@@ -184,7 +184,8 @@ object TTMLParser {
 
                 if (wordText.isNotEmpty() && wordBegin.isNotEmpty() && wordEnd.isNotEmpty()) {
                     val nextPart = content.substring(child.range.last + 1)
-                    val hasTrailingSpace = nextPart.takeWhile { it != '<' }.any { it.isWhitespace() }
+                    val hasTrailingSpace =
+                        nextPart.takeWhile { it != '<' }.any { it.isWhitespace() }
 
                     spanInfos.add(
                         SpanInfo(

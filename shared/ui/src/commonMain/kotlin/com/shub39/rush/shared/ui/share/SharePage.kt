@@ -162,11 +162,10 @@ fun SharePageContent(
             .heightIn(max = pxToDp(1900))
 
     val fitCardModifier =
-        Modifier.requiredWidth(pxToDp(720))
-            .drawWithContent {
-                cardGraphicsLayer.record { this@drawWithContent.drawContent() }
-                drawLayer(cardGraphicsLayer)
-            }
+        Modifier.requiredWidth(pxToDp(720)).drawWithContent {
+            cardGraphicsLayer.record { this@drawWithContent.drawContent() }
+            drawLayer(cardGraphicsLayer)
+        }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -191,20 +190,20 @@ fun SharePageContent(
             val cardHeight = pxToDp(1920)
             val cardWidth = pxToDp(1080)
 
-            val toolbarReserved by animateDpAsState(
-                targetValue = if (!isEditing) 104.dp else 0.dp,
-                label = "toolbarReserved",
-                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-            )
+            val toolbarReserved by
+                animateDpAsState(
+                    targetValue = if (!isEditing) 104.dp else 0.dp,
+                    label = "toolbarReserved",
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                )
             val effectiveHeight = (maxHeight - toolbarReserved).coerceAtLeast(1.dp)
-            val fitScale = minOf(maxWidth / cardWidth, effectiveHeight / cardHeight).coerceAtMost(1f)
+            val fitScale =
+                minOf(maxWidth / cardWidth, effectiveHeight / cardHeight).coerceAtMost(1f)
             val zoomState = rememberZoomState()
 
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = toolbarReserved)
-                    .zoomable(zoomState),
+                modifier =
+                    Modifier.fillMaxSize().padding(bottom = toolbarReserved).zoomable(zoomState),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(modifier = Modifier.size(cardWidth * fitScale, cardHeight * fitScale)) {

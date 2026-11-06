@@ -121,14 +121,16 @@ actual object MediaListener {
         controllers?.filterNotNull()?.forEach { controller ->
             RushLogger.d("MediaListener", "Session: $controller (${controller.sessionToken})")
 
-            // Spotify's MediaSession is active before metadata is populated; delay to let it settle.
+            // Spotify's MediaSession is active before metadata is populated; delay to let it
+            // settle.
             // Track the job so a non-Spotify session activating in the window cancels it.
             if (controller.packageName.contains("spotify")) {
                 spotifyDelayJob?.cancel()
-                spotifyDelayJob = coroutineScope.launch {
-                    delay(2000.milliseconds)
-                    setActiveMediaSession(controller)
-                }
+                spotifyDelayJob =
+                    coroutineScope.launch {
+                        delay(2000.milliseconds)
+                        setActiveMediaSession(controller)
+                    }
             } else if (isActive(controller.playbackState)) {
                 spotifyDelayJob?.cancel()
                 setActiveMediaSession(controller)

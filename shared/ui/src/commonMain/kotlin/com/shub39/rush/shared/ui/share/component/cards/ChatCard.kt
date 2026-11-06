@@ -56,11 +56,7 @@ fun ChatCard(
     cardCorners: RoundedCornerShape,
     albumArtShape: Shape = CircleShape,
 ) {
-    Card(
-        modifier = modifier,
-        shape = cardCorners,
-        colors = cardColors,
-    ) {
+    Card(modifier = modifier, shape = cardCorners, colors = cardColors) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(pxToDp(48)),
             verticalArrangement = Arrangement.spacedBy(pxToDp(8)),
@@ -131,8 +127,7 @@ fun ChatCard(
                                 letterSpacing = 0,
                                 lineHeight = 42,
                             ),
-                        modifier =
-                            Modifier.padding(horizontal = pxToDp(16), vertical = pxToDp(8)),
+                        modifier = Modifier.padding(horizontal = pxToDp(16), vertical = pxToDp(8)),
                     )
                 }
             }
