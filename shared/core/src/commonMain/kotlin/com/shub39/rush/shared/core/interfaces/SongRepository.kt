@@ -28,7 +28,7 @@ interface SongRepository {
 
     suspend fun searchGenius(query: String): Result<List<SearchResult>, SourceError>
 
-    suspend fun updateGenius(id: Long): Result<String, SourceError>
+    suspend fun updateGenius(id: Long, url: String): Result<String, SourceError>
 
     suspend fun searchCorrections(
         track: String,

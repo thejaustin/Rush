@@ -80,9 +80,9 @@ fun PlainLyrics(
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
 
     val song = (state.lyricsState as? LyricsState.Loaded)?.song ?: return
     val items = if (state.source == Sources.LRCLIB) song.lyrics else song.geniusLyrics
@@ -194,6 +194,20 @@ fun PlainLyrics(
                                         modifier = Modifier.padding(vertical = 4.dp),
                                     ) {
                                         Text(stringResource(Res.string.retry))
+                                    }
+
+                                    if (song.sourceUrl.isNotBlank()) {
+                                        TextButton(
+                                            onClick = { uriHandler.openUri(song.sourceUrl) },
+                                            colors =
+                                                ButtonDefaults.buttonColors(
+                                                    contentColor = cardContent,
+                                                    containerColor = Color.Transparent,
+                                                ),
+                                            modifier = Modifier.padding(vertical = 4.dp),
+                                        ) {
+                                            Text(stringResource(Res.string.open_on_genius))
+                                        }
                                     }
 
                                     it.second?.debugMessage?.let { debug ->

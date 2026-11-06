@@ -60,6 +60,7 @@
     <string name="material_theme_desc">Theme based on your wallpaper</string>
     <string name="font">Select app font</string>
     <string name="loading_genius">Loading Genius Lyrics</string>
+    <string name="open_on_genius">Open on Genius</string>
     <string name="retry">Retry</string>
     <string name="system">System</string>
     <string name="light">Light</string>

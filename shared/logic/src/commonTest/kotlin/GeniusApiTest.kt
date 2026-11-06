@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import com.shub39.rush.logic.IS_PRIVATE_TOKEN_AVAILABLE
 import com.shub39.rush.shared.core.Result
 import com.shub39.rush.shared.logic.network.GeniusApi
 import kotlin.test.Test
@@ -31,6 +32,9 @@ class GeniusApiTest {
 
     @Test
     fun testSongFetch() = runBlocking {
+        // song lyrics only come back with the private token
+        if (!IS_PRIVATE_TOKEN_AVAILABLE) return@runBlocking
+
         val result = api.getGeniusLyrics(378195)
         println(result)
         assert(result is Result.Success)

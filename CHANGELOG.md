@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.2.0-p1
+- Genius lyrics work again without an API key: song pages now load in a built-in browser view
+- Songs stuck on a false "[INSTRUMENTAL]" from older versions fetch their Genius lyrics again
+- Added an "Open on Genius" button when Genius lyrics can't be loaded
+- Fixed an error when Genius returned no lyrics
+- Synced with upstream 7.2.0
+
 ## 7.2.0
 - Rush Mode now starts automatically on app launch and remembers its last state
 - Improved song detection and lyric matching

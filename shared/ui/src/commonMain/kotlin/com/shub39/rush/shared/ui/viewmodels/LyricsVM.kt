@@ -118,7 +118,7 @@ class LyricsVM(
                 sessionController.setSelectedLines(action.lines)
 
             is LyricsPageAction.OnFetchGeniusLyrics ->
-                sessionController.refreshGenius(action.id)
+                sessionController.refreshGenius(action.id, action.url)
 
             is LyricsPageAction.OnLyricsCorrect ->
                 localUiState.update { it.copy(lyricsCorrect = action.show) }

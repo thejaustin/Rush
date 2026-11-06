@@ -28,6 +28,7 @@ import com.shub39.rush.shared.logic.database.SongDao
 import com.shub39.rush.shared.logic.mappers.toSong
 import com.shub39.rush.shared.logic.mappers.toSongEntity
 import com.shub39.rush.shared.logic.network.GeniusApi
+import com.shub39.rush.shared.logic.network.GeniusPageFetcher
 import com.shub39.rush.shared.logic.network.LrcLibApi
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,7 @@ import org.koin.core.annotation.Single
 class RushRepository(
     private val localDao: SongDao,
     private val geniusApi: GeniusApi,
+    private val geniusPageFetcher: GeniusPageFetcher,
     private val lrcLibApi: LrcLibApi,
 ) : SongRepository {
     companion object {
@@ -92,17 +94,16 @@ class RushRepository(
             is Result.Success -> {
                 val results = result.data.response.hits.filter { it.type == "song" }
                 val searchResults =
-                    results
-                        .map { hit ->
-                            SearchResult(
-                                title = hit.result.title,
-                                artist = hit.result.artistNames,
-                                album = null,
-                                artUrl = hit.result.songArtImageURL,
-                                url = hit.result.url,
-                                id = hit.result.id,
-                            )
-                        }
+                    results.map { hit ->
+                        SearchResult(
+                            title = hit.result.title,
+                            artist = hit.result.artistNames,
+                            album = null,
+                            artUrl = hit.result.songArtImageURL,
+                            url = hit.result.url,
+                            id = hit.result.id,
+                        )
+                    }
 
                 return Result.Success(searchResults)
             }
@@ -113,17 +114,17 @@ class RushRepository(
         }
     }
 
-    override suspend fun updateGenius(id: Long): Result<String, SourceError> {
-        if (!IS_PRIVATE_TOKEN_AVAILABLE) return Result.Error(SourceError.Network.REQUEST_FAILED)
+    override suspend fun updateGenius(id: Long, url: String): Result<String, SourceError> {
+        val apiLyrics =
+            if (IS_PRIVATE_TOKEN_AVAILABLE) {
+                withContext(Dispatchers.IO) { geniusApi.getGeniusLyrics(id) }
+            } else null
 
-        val geniusLyrics = withContext(Dispatchers.IO) { geniusApi.getGeniusLyrics(id) }
-        return when (geniusLyrics) {
-            is Result.Success -> {
-                localDao.updateGeniusLyrics(id, geniusLyrics.data)
-                Result.Success(geniusLyrics.data)
-            }
-            is Result.Error -> Result.Error(SourceError.Data.UNKNOWN)
-        }
+        val geniusLyrics =
+            if (apiLyrics is Result.Success) apiLyrics else geniusPageFetcher.fetchLyrics(url)
+
+        if (geniusLyrics is Result.Success) localDao.updateGeniusLyrics(id, geniusLyrics.data)
+        return geniusLyrics
     }
 
     override suspend fun searchCorrections(

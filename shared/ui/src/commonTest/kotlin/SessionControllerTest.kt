@@ -161,7 +161,7 @@ class SessionControllerTest {
         override suspend fun searchGenius(query: String) =
             Result.Success<List<SearchResult>, SourceError>(emptyList())
 
-        override suspend fun updateGenius(id: Long): Result<String, SourceError> =
+        override suspend fun updateGenius(id: Long, url: String): Result<String, SourceError> =
             Result.Error<String, SourceError>(SourceError.Network.REQUEST_FAILED)
 
         override suspend fun searchCorrections(track: String, artist: String) =

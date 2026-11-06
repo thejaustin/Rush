@@ -69,21 +69,15 @@ class GeniusApi {
             is Result.Success -> {
                 val lyrics = result.data.response.song.lyrics
                 if (lyrics == null) {
-                    Result.Error<String, SourceError>(
-                        SourceError.Data.UNKNOWN,
-                        "No valid response from Genius",
-                    )
+                    return Result.Error(SourceError.Data.UNKNOWN, "No valid response from Genius")
                 }
 
                 val extractedLyrics = extractPlainLyrics(lyrics.toString())
                 if (extractedLyrics.isBlank()) {
-                    Result.Error<String, SourceError>(
-                        SourceError.Data.UNKNOWN,
-                        "Blank response from Genius",
-                    )
+                    return Result.Error(SourceError.Data.UNKNOWN, "Blank response from Genius")
                 }
 
-                Result.Success(extractPlainLyrics(lyrics.toString()))
+                Result.Success(extractedLyrics)
             }
             is Result.Error -> Result.Error(error = result.error, message = result.message)
         }

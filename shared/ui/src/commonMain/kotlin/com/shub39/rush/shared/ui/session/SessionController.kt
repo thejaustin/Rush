@@ -114,11 +114,11 @@ class SessionController(
         }
 
     /** Re-downloads the Genius lyrics of the loaded song. */
-    fun refreshGenius(id: Long) {
+    fun refreshGenius(id: Long, url: String) {
         scope.launch {
             _state.update { it.copy(geniusLoading = true, geniusError = null) }
 
-            when (val result = repo.updateGenius(id)) {
+            when (val result = repo.updateGenius(id, url)) {
                 is Result.Error ->
                     _state.update {
                         it.copy(

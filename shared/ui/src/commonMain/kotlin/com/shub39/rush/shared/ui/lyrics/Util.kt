@@ -287,7 +287,8 @@ fun Song.toSongUi(): SongUi {
         artUrl = artUrl,
         lyrics = breakLyrics(lyrics),
         syncedLyrics = syncedLyrics?.let { parseLyrics(it) },
-        geniusLyrics = geniusLyrics?.let { breakLyrics(it) },
+        // older versions saved this placeholder when the page was blocked, so fetch those again
+        geniusLyrics = geniusLyrics?.takeUnless { it == "[INSTRUMENTAL]" }?.let { breakLyrics(it) },
         ttmlLyrics = ttmlLyrics?.let { TTMLParser.parseTTML(it) },
     )
 }
