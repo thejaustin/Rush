@@ -19,9 +19,11 @@ package com.shub39.rush.shared.ui.app
 sealed interface GlobalAction {
     data class OnPaywallOpened(val source: String) : GlobalAction
 
-    data object OnCheckNotificationAccess : GlobalAction
+    data class OnPaywallDismissed(val dwellMs: Long) : GlobalAction
 
-    data object OnRequestNotificationAccess : GlobalAction
+    data class OnProFeatureShown(val feature: String) : GlobalAction
+
+    data class OnProFeatureUpsellTapped(val feature: String) : GlobalAction
 
     data object OnRefreshSub : GlobalAction
 

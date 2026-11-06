@@ -1,5 +1,17 @@
 # Changelog
 
+## 7.2.0
+- Rush Mode now starts automatically on app launch and remembers its last state
+- Improved song detection and lyric matching
+- Fixed a false "search again" prompt after a successful search
+- Fixed the copy error button copying a placeholder instead of the actual error
+- Miscellaneous Updates and Fixes
+
+## 7.1.3
+- Removed share card limit 
+- Miscellaneous Updates and Fixes
+- Updated App Icon
+
 ## 7.1.0
 - Fixed lyrics source toggle incorrectly disabling sync (7.0.9 regression)
 - Fixed lyrics correction dialog missing results when instrumental field is null
@@ -14,6 +26,12 @@
 - Removed redundant type filter in Genius search results
 - Performance improvement: avoid Regex allocation in TTML parser hot path
 - Miscellaneous cleanup
+
+## 7.1.0 (upstream)
+- Removed unnecessary calls to Genius API
+- Removed dead APIs
+- Miscellaneous Updates and Fixes
+- Updated Translations
 
 ## 7.0.7
 - Fixed crashes in lower android versions
@@ -31,8 +49,8 @@
 - Revamped Navigation, Animations Several UI components
 - Added better support for expanded screens
 - Fixed inconsistent share cards based on device
-- Updated Lyrics customisation defaults
-- Updated Share card customisation defaults
+- Updated Lyrics customization defaults
+- Updated Share card customization defaults
 
 ## 6.7.1
 - Revamped save page toolbar

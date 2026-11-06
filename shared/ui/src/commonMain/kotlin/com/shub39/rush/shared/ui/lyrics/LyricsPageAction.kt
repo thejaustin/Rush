@@ -16,7 +16,6 @@
  */
 package com.shub39.rush.shared.ui.lyrics
 
-import com.shub39.rush.shared.core.dataclasses.SongDetails
 import com.shub39.rush.shared.core.enums.CardColors
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
@@ -46,7 +45,7 @@ sealed interface LyricsPageAction {
 
     data class OnChangeSelectedLines(val lines: Map<Int, String>) : LyricsPageAction
 
-    data class OnScrapeGeniusLyrics(val id: Long, val url: String) : LyricsPageAction
+    data class OnFetchGeniusLyrics(val id: Long, val url: String) : LyricsPageAction
 
     data class OnLyricsCorrect(val show: Boolean) : LyricsPageAction
 
@@ -60,7 +59,9 @@ sealed interface LyricsPageAction {
 
     data class OnSourceChange(val source: Sources) : LyricsPageAction
 
-    data object OnToggleAutoChange : LyricsPageAction
+    data object OnToggleRushMode : LyricsPageAction
+
+    data object OnDisableRushMode : LyricsPageAction
 
     data object OnPauseOrResume : LyricsPageAction
 
@@ -71,8 +72,6 @@ sealed interface LyricsPageAction {
     data class OnSeek(val position: Long) : LyricsPageAction
 
     data class OnSetPosition(val position: Long) : LyricsPageAction
-
-    data class OnUpdateShareLines(val songDetails: SongDetails) : LyricsPageAction
 
     data class UpdateExtractedColors(val url: String) : LyricsPageAction
 

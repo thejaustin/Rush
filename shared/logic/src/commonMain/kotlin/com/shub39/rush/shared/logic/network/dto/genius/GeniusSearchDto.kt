@@ -37,4 +37,5 @@ data class Result(
     @SerialName("song_art_image_url") val songArtImageURL: String,
     val title: String,
     val url: String,
+    val lyrics: String? = null,
 )

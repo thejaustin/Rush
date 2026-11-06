@@ -18,17 +18,14 @@ package com.shub39.rush.shared.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shub39.rush.shared.core.AnalyticsEvent
 import com.shub39.rush.shared.core.interfaces.AnalyticsWrapper
-import com.shub39.rush.shared.core.interfaces.AnalyticsWrapper.Companion.AnalyticsEvent
 import com.shub39.rush.shared.core.interfaces.BillingHandler
-import com.shub39.rush.shared.core.interfaces.MediaAccessChecker
 import com.shub39.rush.shared.core.interfaces.OtherPreferences
 import com.shub39.rush.shared.core.interfaces.SubscriptionResult
 import com.shub39.rush.shared.ui.app.GlobalAction
 import com.shub39.rush.shared.ui.app.GlobalState
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,20 +43,18 @@ import org.koin.core.annotation.Provided
 class GlobalVM(
     @Provided private val billingHandler: BillingHandler,
     @Provided private val otherPreferences: OtherPreferences,
-    @Provided private val mediaAccessChecker: MediaAccessChecker,
     @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var syncJob: Job? = null
-    private var permissionPollJob: Job? = null
 
     private val _state = MutableStateFlow(GlobalState())
     val state =
         _state
             .asStateFlow()
             .onStart {
-                analytics.trackEvent(AnalyticsEvent.APP_OPENED.name, emptyMap())
-                checkSubscription()
+                checkSubscription(firstLaunch = true)
                 startSync()
+                analytics.trackEvent(AnalyticsEvent.APP_OPENED, emptyMap())
             }
             .stateIn(
                 scope = viewModelScope,
@@ -70,73 +65,65 @@ class GlobalVM(
     fun onAction(action: GlobalAction) {
         when (action) {
             GlobalAction.ChangelogOpened -> {
-                analytics.trackEvent(AnalyticsEvent.CHANGELOG_OPENED.name, emptyMap())
+                analytics.trackEvent(AnalyticsEvent.CHANGELOG_OPENED, emptyMap())
             }
 
             GlobalAction.AboutOpened -> {
-                analytics.trackEvent(AnalyticsEvent.ABOUT_OPENED.name, emptyMap())
+                analytics.trackEvent(AnalyticsEvent.ABOUT_OPENED, emptyMap())
             }
 
-            GlobalAction.OnRefreshSub ->
-                viewModelScope.launch {
-                    if (checkSubscription()) {
-                        analytics.trackEvent(AnalyticsEvent.PAYWALL_PURCHASED.name, emptyMap())
-                    }
-                }
+            GlobalAction.OnRefreshSub -> viewModelScope.launch { checkSubscription() }
 
             is GlobalAction.OnPaywallOpened -> {
+                _state.update { it.copy(paywallSource = action.source) }
                 analytics.trackEvent(
-                    AnalyticsEvent.PAYWALL_OPENED.name,
+                    AnalyticsEvent.PAYWALL_OPENED,
                     mapOf("source" to action.source),
                 )
             }
 
-            is GlobalAction.OnCheckNotificationAccess -> {
-                val hasAccess = mediaAccessChecker.canAccessMediaInfo()
-                if (hasAccess && !_state.value.notificationAccess) {
+            is GlobalAction.OnPaywallDismissed -> {
+                // Skip when the dismissal was actually caused by a successful purchase
+                if (!billingHandler.isPro.value) {
                     analytics.trackEvent(
-                        AnalyticsEvent.NOTIFICATION_ACCESS_GRANTED.name,
-                        emptyMap(),
+                        AnalyticsEvent.PAYWALL_DISMISSED,
+                        mapOf<String, Any>(
+                            "source" to (_state.value.paywallSource ?: "unknown"),
+                            "dwell_ms" to action.dwellMs,
+                        ),
                     )
                 }
-                _state.update { it.copy(notificationAccess = hasAccess) }
             }
 
-            GlobalAction.OnRequestNotificationAccess -> {
-                mediaAccessChecker.launchPermissionSettings()
-                permissionPollJob?.cancel()
-                permissionPollJob =
-                    viewModelScope.launch {
-                        while (true) {
-                            delay(500.milliseconds)
-                            val hasAccess = mediaAccessChecker.canAccessMediaInfo()
-                            if (hasAccess) {
-                                if (!_state.value.notificationAccess) {
-                                    analytics.trackEvent(
-                                        AnalyticsEvent.NOTIFICATION_ACCESS_GRANTED.name,
-                                        emptyMap(),
-                                    )
-                                }
-                                _state.update { it.copy(notificationAccess = true) }
-                                mediaAccessChecker.redirectToApp()
-                                break
-                            }
-                        }
-                    }
+            is GlobalAction.OnProFeatureShown -> {
+                analytics.trackEvent(
+                    AnalyticsEvent.PRO_FEATURE_SHOWN,
+                    mapOf("feature" to action.feature),
+                )
+            }
+
+            is GlobalAction.OnProFeatureUpsellTapped -> {
+                analytics.trackEvent(
+                    AnalyticsEvent.PRO_FEATURE_UPSELL_TAPPED,
+                    mapOf("feature" to action.feature),
+                )
             }
         }
     }
 
-    private suspend fun checkSubscription(): Boolean {
+    private suspend fun checkSubscription(firstLaunch: Boolean = false) {
         val isSubscribed = billingHandler.userResult()
 
-        return when (isSubscribed) {
+        when (isSubscribed) {
             SubscriptionResult.Subscribed -> {
+                if (!_state.value.isProUser && !firstLaunch) {
+                    analytics.trackEvent(AnalyticsEvent.PAYWALL_PURCHASED, emptyMap())
+                }
+
                 _state.update { it.copy(isProUser = true) }
-                true
             }
 
-            else -> false
+            else -> {}
         }
     }
 

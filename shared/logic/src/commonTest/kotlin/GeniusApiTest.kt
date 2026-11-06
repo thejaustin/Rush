@@ -14,18 +14,25 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import com.shub39.rush.shared.logic.network.LyricsPlusApi
+import com.shub39.rush.shared.core.Result
+import com.shub39.rush.shared.logic.network.GeniusApi
 import kotlin.test.Test
 import kotlinx.coroutines.runBlocking
 
-@kotlin.experimental.ExperimentalNativeApi
-class LyricsPlusTest {
-    val api = LyricsPlusApi()
+class GeniusApiTest {
+    val api = GeniusApi()
 
     @Test
     fun testApi() = runBlocking {
-        val result = api.fetchTTML("DANCE...", "Slayyyter")
+        val result = api.geniusSearch("Guest House Daughters")
         println(result)
-        assert(result != null)
+        assert(result is Result.Success)
+    }
+
+    @Test
+    fun testSongFetch() = runBlocking {
+        val result = api.getGeniusLyrics(378195)
+        println(result)
+        assert(result is Result.Success)
     }
 }
