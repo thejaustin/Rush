@@ -1,5 +1,15 @@
 [
   {
+    "version": "7.2.0-p1",
+    "changes": [
+      "Genius lyrics work again without an API key: song pages now load in a built-in browser view",
+      "Songs stuck on a false \"[INSTRUMENTAL]\" from older versions fetch their Genius lyrics again",
+      "Added an \"Open on Genius\" button when Genius lyrics can't be loaded",
+      "Fixed an error when Genius returned no lyrics",
+      "Synced with upstream 7.2.0"
+    ]
+  },
+  {
     "version": "7.2.0",
     "changes": [
       "Rush Mode now starts automatically on app launch and remembers its last state",
@@ -19,6 +29,27 @@
   },
   {
     "version": "7.1.0",
+    "changes": [
+      "Fixed lyrics source toggle incorrectly disabling sync (7.0.9 regression)",
+      "Fixed lyrics correction dialog missing results when instrumental field is null",
+      "Renamed misleading DAO parameter (internal cleanup)"
+    ]
+  },
+  {
+    "version": "7.0.9",
+    "changes": [
+      "Fixed share card preview being hidden behind the action toolbar on long text",
+      "Brat and Messy share cards now show all selected lines instead of just the first",
+      "Messy card uses all selected lines as word pool; CardFit now works for it",
+      "Fixed fullscreen toggle not updating system bars",
+      "Fixed lyrics source toggle also disabling sync",
+      "Removed redundant type filter in Genius search results",
+      "Performance improvement: avoid Regex allocation in TTML parser hot path",
+      "Miscellaneous cleanup"
+    ]
+  },
+  {
+    "version": "7.1.0 (upstream)",
     "changes": [
       "Removed unnecessary calls to Genius API",
       "Removed dead APIs",
@@ -55,26 +86,6 @@
       "Fixed inconsistent share cards based on device",
       "Updated Lyrics customization defaults",
       "Updated Share card customization defaults"
-    ]
-  },
-  {
-    "version": "6.7.1",
-    "changes": [
-      "Revamped save page toolbar"
-    ]
-  },
-  {
-    "version": "6.6.1",
-    "changes": [
-      "Updated Translations"
-    ]
-  },
-  {
-    "version": "6.6.0",
-    "changes": [
-      "Updated Translations",
-      "Improved song detection and fetching",
-      "Miscellaneous UI improvements"
     ]
   }
 ]
