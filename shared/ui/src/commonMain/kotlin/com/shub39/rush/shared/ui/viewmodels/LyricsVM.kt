@@ -29,6 +29,7 @@ import com.shub39.rush.shared.core.listener.MediaListener
 import com.shub39.rush.shared.ui.errorStringRes
 import com.shub39.rush.shared.ui.lyrics.LrcCorrect
 import com.shub39.rush.shared.ui.lyrics.LyricsPageAction
+import com.shub39.rush.shared.ui.sortMapByKeys
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
 import com.shub39.rush.shared.ui.lyrics.LyricsState
 import com.shub39.rush.shared.ui.lyrics.PlaybackInfo
@@ -158,8 +159,12 @@ class LyricsVM(
             is LyricsPageAction.OnFullscreenChange ->
                 viewModelScope.launch { lyricsPrefs.setFullScreen(action.pref) }
 
-            is LyricsPageAction.OnMaxLinesChange ->
+            is LyricsPageAction.OnMaxLinesChange -> {
+                sessionController.setSelectedLines(
+                    sessionController.state.value.selectedLines.sortMapByKeys(take = action.lines)
+                )
                 viewModelScope.launch { lyricsPrefs.updateMaxLines(action.lines) }
+            }
 
             is LyricsPageAction.OnHideUIToggle ->
                 viewModelScope.launch { lyricsPrefs.updateHideUI(action.enabled) }
