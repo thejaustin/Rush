@@ -62,7 +62,6 @@ import com.shub39.rush.shared.ui.viewmodels.SavedVM
 import com.shub39.rush.shared.ui.viewmodels.SearchVM
 import com.shub39.rush.shared.ui.viewmodels.SettingsVM
 import com.shub39.rush.shared.ui.viewmodels.ShareVM
-import kotlin.time.TimeSource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -227,9 +226,6 @@ fun RushNavDisplay(
                                         state = state,
                                         onAction = viewModel::onAction,
                                         onNavigateToPaywall = {
-                                            globalVM.onAction(
-                                                GlobalAction.OnPaywallOpened("share_page")
-                                            )
                                             topLevelBackStack.addTopLevel(Routes.Paywall)
                                         },
                                         maxLines = lyricsState.maxLines,
@@ -253,17 +249,8 @@ fun RushNavDisplay(
 
                                     LyricsCustomisationsPage(
                                         isProUser = globalState.isProUser,
-                                        onOpenPaywall = { source ->
-                                            globalVM.onAction(
-                                                GlobalAction.OnProFeatureUpsellTapped(source)
-                                            )
-                                            globalVM.onAction(GlobalAction.OnPaywallOpened(source))
+                                        onOpenPaywall = {
                                             topLevelBackStack.addTopLevel(Routes.Paywall)
-                                        },
-                                        onProFeatureShown = { feature ->
-                                            globalVM.onAction(
-                                                GlobalAction.OnProFeatureShown(feature)
-                                            )
                                         },
                                         onNavigateBack = { topLevelBackStack.removeLast() },
                                         state = state,
@@ -327,18 +314,11 @@ fun RushNavDisplay(
                                     LocalAnimatedVisibilityScope provides
                                         LocalNavAnimatedContentScope.current
                                 ) {
-                                    val openedAt = TimeSource.Monotonic.markNow()
-
                                     DisposableEffect(Unit) {
                                         onDispose { globalVM.onAction(GlobalAction.OnRefreshSub) }
                                     }
 
                                     paywall(globalState.isProUser) {
-                                        globalVM.onAction(
-                                            GlobalAction.OnPaywallDismissed(
-                                                dwellMs = openedAt.elapsedNow().inWholeMilliseconds
-                                            )
-                                        )
                                         topLevelBackStack.removeLast()
                                     }
                                 }
@@ -358,9 +338,6 @@ fun RushNavDisplay(
                                         notificationAccess = rushState.mediaAccess,
                                         state = state,
                                         onShowPaywall = {
-                                            globalVM.onAction(
-                                                GlobalAction.OnPaywallOpened("settings")
-                                            )
                                             topLevelBackStack.addTopLevel(Routes.Paywall)
                                         },
                                         onAction = viewModel::onAction,
@@ -376,13 +353,11 @@ fun RushNavDisplay(
                                             )
                                         },
                                         onNavigateToChangelog = {
-                                            globalVM.onAction(GlobalAction.ChangelogOpened)
                                             topLevelBackStack.addTopLevel(
                                                 Routes.Settings.SettingsChangelog
                                             )
                                         },
                                         onNavigateToAppInfo = {
-                                            globalVM.onAction(GlobalAction.AboutOpened)
                                             topLevelBackStack.addTopLevel(
                                                 Routes.Settings.SettingsAppInfo
                                             )
@@ -411,9 +386,6 @@ fun RushNavDisplay(
                                         onNavigateBack = { topLevelBackStack.removeLast() },
                                         isProUser = globalState.isProUser,
                                         onNavigateToPaywall = {
-                                            globalVM.onAction(
-                                                GlobalAction.OnPaywallOpened("look_and_feel")
-                                            )
                                             topLevelBackStack.addTopLevel(Routes.Paywall)
                                         },
                                     )

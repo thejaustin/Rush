@@ -94,18 +94,20 @@ fun MessyCard(
     val firstLine = sortedLines.values.joinToString(" ").ifEmpty { "Woah..." }
     val words =
         remember(seed, firstLine) {
-            val rng = Random(seed)
+            // Seeded, so the same song and seed always produce the same card: the refresh button
+            // reshuffles deterministically and rendered cards are reproducible.
+            val random = Random(seed)
             firstLine
                 .split(Regex("\\s+"))
                 .filter { it.isNotBlank() }
                 .map {
                     Word(
-                        text = if (rng.nextBoolean()) it.uppercase() else it.lowercase(),
-                        fontWeight = rng.nextInt(3, 10) * 100,
-                        fontSize = rng.nextInt(4, 8) * 10,
-                        fontWidth = (rng.nextInt(5, 12) * 10).toFloat(),
-                        angle = rng.nextInt(-10, 10),
-                        highLight = rng.nextBoolean(),
+                        text = if (random.nextBoolean()) it.uppercase() else it.lowercase(),
+                        fontWeight = random.nextInt(3, 10) * 100,
+                        fontSize = random.nextInt(4, 8) * 10,
+                        fontWidth = (random.nextInt(5, 12) * 10).toFloat(),
+                        angle = random.nextInt(-10, 10),
+                        highLight = random.nextBoolean(),
                     )
                 }
         }
