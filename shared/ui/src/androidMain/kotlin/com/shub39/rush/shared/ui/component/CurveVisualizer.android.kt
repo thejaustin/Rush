@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import com.shub39.rush.shared.core.dataclasses.WaveColors
-import com.shub39.rush.shared.ui.hypnoticAvailable
+import com.shub39.rush.shared.ui.agslAvailable
 import io.gitlab.bpavuk.viz.bassBucket
 import io.gitlab.bpavuk.viz.midBucket
 import io.gitlab.bpavuk.viz.trebleBucket
@@ -41,7 +41,7 @@ import org.intellij.lang.annotations.Language
 
 @Composable
 actual fun CurveVisualizer(modifier: Modifier, waveData: List<Byte>?, colors: WaveColors) {
-    if (!hypnoticAvailable()) {
+    if (!agslAvailable()) {
         Box(modifier = modifier.background(Color(colors.cardWaveBackground)))
     } else {
         if (waveData.isNullOrEmpty()) return
