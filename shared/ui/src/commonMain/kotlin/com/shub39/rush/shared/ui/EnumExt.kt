@@ -31,10 +31,12 @@ import com.shub39.rush.shared.core.enums.CardColors
 import com.shub39.rush.shared.core.enums.CardFit
 import com.shub39.rush.shared.core.enums.CardTheme
 import com.shub39.rush.shared.core.enums.CornerRadius
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.Fonts
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
 import com.shub39.rush.shared.core.enums.PaletteStyle
+import com.shub39.rush.shared.core.enums.SavedToolbarStyle
 import com.shub39.rush.shared.core.enums.SortOrder
 import org.jetbrains.compose.resources.FontResource
 import org.jetbrains.compose.resources.StringResource
@@ -136,6 +138,23 @@ fun CardFit.toStringRes(): StringResource {
     return when (this) {
         CardFit.FIT -> Res.string.fit
         CardFit.STANDARD -> Res.string.standard
+    }
+}
+
+fun DoubleTapAction.toStringRes(): StringResource {
+    return when (this) {
+        DoubleTapAction.NONE -> Res.string.double_tap_none
+        DoubleTapAction.RESET_FONT_SIZE -> Res.string.double_tap_reset_font
+        DoubleTapAction.TOGGLE_FULLSCREEN -> Res.string.double_tap_fullscreen
+        DoubleTapAction.TOGGLE_HIDE_UI -> Res.string.double_tap_hide_ui
+        DoubleTapAction.TOGGLE_SYNC -> Res.string.double_tap_sync
+    }
+}
+
+fun SavedToolbarStyle.toStringRes(): StringResource {
+    return when (this) {
+        SavedToolbarStyle.FLOATING -> Res.string.toolbar_floating
+        SavedToolbarStyle.CLASSIC_TOP -> Res.string.toolbar_classic_top
     }
 }
 

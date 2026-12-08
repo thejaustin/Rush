@@ -55,11 +55,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.shub39.rush.shared.core.enums.AppTheme
 import com.shub39.rush.shared.core.enums.Fonts
+import com.shub39.rush.shared.core.enums.SavedToolbarStyle
 import com.shub39.rush.shared.ui.ContentMaxWidth
 import com.shub39.rush.shared.ui.component.ColorPickerDialog
 import com.shub39.rush.shared.ui.component.ExpressiveSwitch
 import com.shub39.rush.shared.ui.component.ExpressiveTopBar
 import com.shub39.rush.shared.ui.component.LazierColumn
+import com.shub39.rush.shared.ui.component.ListItemCard
 import com.shub39.rush.shared.ui.component.ListSelect
 import com.shub39.rush.shared.ui.component.PageFill
 import com.shub39.rush.shared.ui.detachedItemShape
@@ -67,6 +69,7 @@ import com.shub39.rush.shared.ui.endItemShape
 import com.shub39.rush.shared.ui.leadingItemShape
 import com.shub39.rush.shared.ui.listItemColors
 import com.shub39.rush.shared.ui.middleItemShape
+import com.shub39.rush.shared.ui.progressiveBlurPossible
 import com.shub39.rush.shared.ui.setting.MaterialYouToggle
 import com.shub39.rush.shared.ui.setting.PaletteStylePicker
 import com.shub39.rush.shared.ui.setting.SettingsPageAction
@@ -309,6 +312,50 @@ fun LookAndFeelPage(
                                 theme = state.theme,
                                 onChange = { onAction(SettingsPageAction.OnPaletteChange(it)) },
                                 enabled = isProUser,
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    val supportsBlur = progressiveBlurPossible()
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        if (supportsBlur) {
+                            ListItem(
+                                content = { Text(text = stringResource(Res.string.top_bar_blur)) },
+                                supportingContent = {
+                                    Text(text = stringResource(Res.string.top_bar_blur_desc))
+                                },
+                                trailingContent = {
+                                    ExpressiveSwitch(
+                                        checked = state.theme.topBarBlur,
+                                        onCheckedChange = {
+                                            onAction(SettingsPageAction.OnTopBarBlurToggle(it))
+                                        },
+                                    )
+                                },
+                                colors = listItemColors(),
+                                modifier = Modifier.clip(leadingItemShape()),
+                            )
+                        }
+
+                        ListItemCard(
+                            shape = if (supportsBlur) endItemShape() else detachedItemShape()
+                        ) {
+                            ListSelect(
+                                title = stringResource(Res.string.saved_toolbar_style),
+                                options = SavedToolbarStyle.entries.toList(),
+                                selected = state.theme.savedToolbarStyle,
+                                onSelectedChange = {
+                                    onAction(SettingsPageAction.OnSavedToolbarStyleChange(it))
+                                },
+                                labelProvider = {
+                                    Text(
+                                        text = stringResource(it.toStringRes()),
+                                        maxLines = 1,
+                                        modifier = Modifier.basicMarquee(),
+                                    )
+                                },
                             )
                         }
                     }

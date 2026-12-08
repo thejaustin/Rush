@@ -133,6 +133,14 @@ class SettingsVM(
                 is SettingsPageAction.OnFontChange -> {
                     datastore.updateFonts(action.fonts)
                 }
+
+                is SettingsPageAction.OnTopBarBlurToggle -> {
+                    datastore.updateTopBarBlur(action.enabled)
+                }
+
+                is SettingsPageAction.OnSavedToolbarStyleChange -> {
+                    datastore.updateSavedToolbarStyle(action.style)
+                }
             }
         }
     }
@@ -195,6 +203,20 @@ class SettingsVM(
                     .getMaterialYouFlow()
                     .onEach { pref ->
                         _state.update { it.copy(theme = it.theme.copy(materialTheme = pref)) }
+                    }
+                    .launchIn(this)
+
+                datastore
+                    .getTopBarBlurFlow()
+                    .onEach { pref ->
+                        _state.update { it.copy(theme = it.theme.copy(topBarBlur = pref)) }
+                    }
+                    .launchIn(this)
+
+                datastore
+                    .getSavedToolbarStyleFlow()
+                    .onEach { pref ->
+                        _state.update { it.copy(theme = it.theme.copy(savedToolbarStyle = pref)) }
                     }
                     .launchIn(this)
             }

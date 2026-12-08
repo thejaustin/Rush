@@ -19,6 +19,7 @@ package com.shub39.rush.shared.core.dataclasses
 import com.shub39.rush.shared.core.enums.AppTheme
 import com.shub39.rush.shared.core.enums.Fonts
 import com.shub39.rush.shared.core.enums.PaletteStyle
+import com.shub39.rush.shared.core.enums.SavedToolbarStyle
 
 /**
  * Represents the user's selected theme preferences
@@ -32,6 +33,8 @@ import com.shub39.rush.shared.core.enums.PaletteStyle
  *   algorithm.
  * @property materialTheme A flag to indicate if Material You (dynamic theming) is enabled.
  * @property font The selected [Fonts] enum for the application's typography.
+ * @property topBarBlur Whether progressive blur app bars are enabled on supported platforms.
+ * @property savedToolbarStyle Layout style for the Saved page toolbar on compact screens.
  */
 data class Theme(
     val seedColor: Int = 0xFFFFFF,
@@ -40,4 +43,6 @@ data class Theme(
     val style: PaletteStyle = PaletteStyle.TONALSPOT,
     val materialTheme: Boolean = false,
     val font: Fonts = Fonts.FIGTREE,
+    val topBarBlur: Boolean = true,
+    val savedToolbarStyle: SavedToolbarStyle = SavedToolbarStyle.FLOATING,
 )

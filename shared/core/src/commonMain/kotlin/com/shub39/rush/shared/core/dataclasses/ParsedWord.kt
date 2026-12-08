@@ -16,4 +16,9 @@
  */
 package com.shub39.rush.shared.core.dataclasses
 
-data class ParsedWord(val text: String, val startTime: Double, val endTime: Double)
+data class ParsedWord(
+    val text: String,
+    val startTime: Double,
+    val endTime: Double,
+    val romaji: String? = null,
+)

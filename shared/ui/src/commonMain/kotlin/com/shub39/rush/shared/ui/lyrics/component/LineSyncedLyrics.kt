@@ -22,6 +22,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -163,6 +164,8 @@ fun LineSyncedLyrics(
             textColor = textColor,
             scale = scale,
             animatedProgress = animatedProgress,
+            isCurrent = isCurrent,
+            wordByWordHighlight = state.lineSyncedWordHighlight,
         )
     }
 }
@@ -179,6 +182,8 @@ fun SyncedLyric(
     textColor: Color,
     scale: Float,
     animatedProgress: Float,
+    isCurrent: Boolean = false,
+    wordByWordHighlight: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
@@ -207,31 +212,74 @@ fun SyncedLyric(
                     horizontalAlignment = textPrefs.lyricsAlignment.toAlignment(),
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                 ) {
-                    Box {
-                        Text(
-                            text = lyric.text,
-                            fontWeight = FontWeight.Bold,
-                            color = textColor.copy(alpha = underTextAlpha),
-                            fontSize = textPrefs.fontSize.sp,
-                            letterSpacing = textPrefs.letterSpacing.sp,
-                            lineHeight = textPrefs.lineHeight.sp,
-                            textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
-                            modifier =
-                                Modifier.blur(
-                                    radius = glowAlpha,
-                                    edgeTreatment = BlurredEdgeTreatment.Unbounded,
-                                ),
-                        )
+                    if (wordByWordHighlight && isCurrent) {
+                        val words =
+                            remember(lyric.text) {
+                                lyric.text.split(Regex("\\s+")).filter { it.isNotEmpty() }
+                            }
+                        val highlightedCount =
+                            (animatedProgress * words.size).toInt().coerceIn(0, words.size)
+                        FlowRow(horizontalArrangement = textPrefs.lyricsAlignment.toArrangement()) {
+                            words.forEachIndexed { wordIndex, word ->
+                                val isLit = wordIndex <= highlightedCount
+                                val wordAlpha by
+                                    animateFloatAsState(
+                                        targetValue = if (isLit) 1f else 0.35f,
+                                        animationSpec =
+                                            MaterialTheme.motionScheme.fastEffectsSpec(),
+                                        label = "wordAlpha",
+                                    )
+                                val wordScale by
+                                    animateFloatAsState(
+                                        targetValue =
+                                            if (wordIndex == highlightedCount) 1.04f else 1f,
+                                        animationSpec =
+                                            MaterialTheme.motionScheme.fastSpatialSpec(),
+                                        label = "wordScale",
+                                    )
+                                Text(
+                                    text = if (wordIndex < words.lastIndex) "$word " else word,
+                                    fontWeight = FontWeight.Bold,
+                                    color = textColor.copy(alpha = wordAlpha),
+                                    fontSize = textPrefs.fontSize.sp,
+                                    letterSpacing = textPrefs.letterSpacing.sp,
+                                    lineHeight = textPrefs.lineHeight.sp,
+                                    textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
+                                    modifier =
+                                        Modifier.graphicsLayer {
+                                            scaleX = wordScale
+                                            scaleY = wordScale
+                                        },
+                                )
+                            }
+                        }
+                    } else {
+                        Box {
+                            Text(
+                                text = lyric.text,
+                                fontWeight = FontWeight.Bold,
+                                color = textColor.copy(alpha = underTextAlpha),
+                                fontSize = textPrefs.fontSize.sp,
+                                letterSpacing = textPrefs.letterSpacing.sp,
+                                lineHeight = textPrefs.lineHeight.sp,
+                                textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
+                                modifier =
+                                    Modifier.blur(
+                                        radius = glowAlpha,
+                                        edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                                    ),
+                            )
 
-                        Text(
-                            text = lyric.text,
-                            fontWeight = FontWeight.Bold,
-                            color = textColor,
-                            fontSize = textPrefs.fontSize.sp,
-                            letterSpacing = textPrefs.letterSpacing.sp,
-                            lineHeight = textPrefs.lineHeight.sp,
-                            textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
-                        )
+                            Text(
+                                text = lyric.text,
+                                fontWeight = FontWeight.Bold,
+                                color = textColor,
+                                fontSize = textPrefs.fontSize.sp,
+                                letterSpacing = textPrefs.letterSpacing.sp,
+                                lineHeight = textPrefs.lineHeight.sp,
+                                textAlign = textPrefs.lyricsAlignment.toTextAlignment(),
+                            )
+                        }
                     }
 
                     // Romanized text below

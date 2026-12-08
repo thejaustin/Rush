@@ -108,6 +108,20 @@ class GlobalVM(
                         _state.update { it.copy(theme = it.theme.copy(materialTheme = pref)) }
                     }
                     .launchIn(this)
+
+                otherPreferences
+                    .getTopBarBlurFlow()
+                    .onEach { pref ->
+                        _state.update { it.copy(theme = it.theme.copy(topBarBlur = pref)) }
+                    }
+                    .launchIn(this)
+
+                otherPreferences
+                    .getSavedToolbarStyleFlow()
+                    .onEach { pref ->
+                        _state.update { it.copy(theme = it.theme.copy(savedToolbarStyle = pref)) }
+                    }
+                    .launchIn(this)
             }
     }
 }

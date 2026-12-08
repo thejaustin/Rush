@@ -21,4 +21,5 @@ data class SpanInfo(
     val startTime: Double,
     val endTime: Double,
     val hasTrailingSpace: Boolean,
+    val romaji: String? = null,
 )

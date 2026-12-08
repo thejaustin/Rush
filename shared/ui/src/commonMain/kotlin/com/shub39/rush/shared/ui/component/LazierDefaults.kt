@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shub39.rush.shared.ui.LocalTopBarBlurEnabled
 import com.shub39.rush.shared.ui.LocalWindowSizeClass
 import com.shub39.rush.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.rush.shared.ui.progressiveBlurPossible
@@ -82,9 +83,7 @@ object LazierDefaults {
      * containers that are not a [LazierColumn], for example the sidebar of the saved page.
      */
     @Composable
-    fun contentPaddingWith(
-        scaffoldPadding: PaddingValues,
-    ): PaddingValues {
+    fun contentPaddingWith(scaffoldPadding: PaddingValues): PaddingValues {
         val direction = LocalLayoutDirection.current
         val page = pagePadding()
 
@@ -114,7 +113,13 @@ object LazierDefaults {
      */
     @Composable
     fun edgeBlurSpec(edges: LazierBlur): BlurRadiusSpec? {
-        if (edges == LazierBlur.None || !progressiveBlurPossible()) return null
+        if (
+            edges == LazierBlur.None ||
+                !progressiveBlurPossible() ||
+                !LocalTopBarBlurEnabled.current
+        ) {
+            return null
+        }
 
         return when (edges) {
             LazierBlur.Top ->

@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.5.4-p1
+- Synced with upstream 7.5.4 (Progressive Blur app bars, Fit to Screen plain lyrics, CMP 1.13, analytics removed, landscape/portrait parity)
+- Added Look & Feel UI design toggles: Progressive Blur vs Classic Solid App Bars, and Floating vs Classic Top Saved Page Toolbar
+- Restored Lyrics UI variants: optional Word-by-Word Highlight for line-synced lyrics and Audio-Reactive Glow on Sync / Rush Mode action buttons
+- Completed lyrics features: Pinch-to-Zoom font size with HUD, configurable Double-Tap Action (Reset font size, Fullscreen, Hide controls, Sync), Duet View alignment, Section Labels (TTML & bracketed plain lyrics), and Word-Level Romanization
+- Improved Android MediaListener reliability for background Spotify sessions on Samsung OneUI
+
 ## 7.5.4
 - Fixed Misc UI issues
 

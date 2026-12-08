@@ -61,7 +61,9 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import com.shub39.rush.shared.core.dataclasses.Song
+import com.shub39.rush.shared.core.enums.SavedToolbarStyle
 import com.shub39.rush.shared.core.enums.SortOrder
+import com.shub39.rush.shared.ui.LocalSavedToolbarStyle
 import com.shub39.rush.shared.ui.LocalWindowSizeClass
 import com.shub39.rush.shared.ui.RushPreviewWrapper
 import com.shub39.rush.shared.ui.WindowSize.Companion.getSidebarWidth
@@ -74,7 +76,6 @@ import com.shub39.rush.shared.ui.component.LazierColumn
 import com.shub39.rush.shared.ui.component.LazierDefaults
 import com.shub39.rush.shared.ui.component.ListSelect
 import com.shub39.rush.shared.ui.component.PageFill
-import com.shub39.rush.shared.ui.component.PageInsets
 import com.shub39.rush.shared.ui.component.RushDialog
 import com.shub39.rush.shared.ui.saved.component.RushModeToggle
 import com.shub39.rush.shared.ui.saved.component.SavedPageSidebar
@@ -264,6 +265,8 @@ private fun CompactSavedPage(
 ) {
     var showBottomBar by remember { mutableStateOf(true) }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val toolbarStyle = LocalSavedToolbarStyle.current
+    val isClassicTop = toolbarStyle == SavedToolbarStyle.CLASSIC_TOP
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -286,6 +289,14 @@ private fun CompactSavedPage(
                         )
                     },
                     actions = {
+                        if (isClassicTop) {
+                            RushModeToggle(
+                                state = state,
+                                notificationAccess = notificationAccess,
+                                onAction = onAction,
+                                onNavigateToLyrics = onNavigateToLyrics,
+                            )
+                        }
                         FilledTonalIconToggleButton(
                             checked = isSettingsOpen,
                             onCheckedChange = { onNavigateToSettings() },
@@ -357,6 +368,7 @@ private fun CompactSavedPage(
                 onAction = onAction,
                 state = state,
                 onNavigateToLyrics = onNavigateToLyrics,
+                showRushMode = !isClassicTop,
                 modifier = Modifier.platformNavigationBarsPadding().padding(horizontal = 16.dp),
             )
         }

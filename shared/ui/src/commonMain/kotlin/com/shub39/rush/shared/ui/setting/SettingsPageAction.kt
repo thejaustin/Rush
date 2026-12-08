@@ -19,6 +19,7 @@ package com.shub39.rush.shared.ui.setting
 import com.shub39.rush.shared.core.enums.AppTheme
 import com.shub39.rush.shared.core.enums.Fonts
 import com.shub39.rush.shared.core.enums.PaletteStyle
+import com.shub39.rush.shared.core.enums.SavedToolbarStyle
 import io.github.vinceglb.filekit.PlatformFile
 
 sealed interface SettingsPageAction {
@@ -33,6 +34,10 @@ sealed interface SettingsPageAction {
     data class OnMaterialThemeToggle(val pref: Boolean) : SettingsPageAction
 
     data class OnFontChange(val fonts: Fonts) : SettingsPageAction
+
+    data class OnTopBarBlurToggle(val enabled: Boolean) : SettingsPageAction
+
+    data class OnSavedToolbarStyleChange(val style: SavedToolbarStyle) : SettingsPageAction
 
     data object OnDeleteSongs : SettingsPageAction
 

@@ -29,6 +29,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.shub39.rush.shared.core.dataclasses.LyricsPrefs
 import com.shub39.rush.shared.core.enums.CardColors
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
 import com.shub39.rush.shared.core.interfaces.LyricsPagePreferences
@@ -56,6 +57,12 @@ class LyricsPagePreferencesImpl(private val dataStore: DataStore<Preferences>) :
         private val romanizationEnabled = booleanPreferencesKey("romanization_enabled")
         private val hideUI = booleanPreferencesKey("hide_ui")
         private val fitToScreen = booleanPreferencesKey("fit_to_screen")
+        private val doubleTapAction = stringPreferencesKey("double_tap_action")
+        private val showSectionLabels = booleanPreferencesKey("show_section_labels")
+        private val duetView = booleanPreferencesKey("duet_view")
+        private val inlineWordRomanization = booleanPreferencesKey("inline_word_romanization")
+        private val lineSyncedWordHighlight = booleanPreferencesKey("line_synced_word_highlight")
+        private val actionButtonsGlow = booleanPreferencesKey("action_buttons_glow")
     }
 
     override suspend fun reset() {
@@ -89,6 +96,15 @@ class LyricsPagePreferencesImpl(private val dataStore: DataStore<Preferences>) :
                     romanizationEnabled = prefs[romanizationEnabled] ?: false,
                     hideUI = prefs[hideUI] ?: false,
                     fitToScreen = prefs[fitToScreen] ?: false,
+                    doubleTapAction =
+                        valueOfOrNull<DoubleTapAction>(
+                            prefs[doubleTapAction] ?: DoubleTapAction.NONE.name
+                        ) ?: DoubleTapAction.NONE,
+                    showSectionLabels = prefs[showSectionLabels] ?: true,
+                    duetView = prefs[duetView] ?: true,
+                    inlineWordRomanization = prefs[inlineWordRomanization] ?: false,
+                    lineSyncedWordHighlight = prefs[lineSyncedWordHighlight] ?: false,
+                    actionButtonsGlow = prefs[actionButtonsGlow] ?: false,
                 )
             }
 
@@ -140,6 +156,50 @@ class LyricsPagePreferencesImpl(private val dataStore: DataStore<Preferences>) :
 
     override suspend fun updateFitToScreen(enabled: Boolean) {
         dataStore.edit { it[fitToScreen] = enabled }
+    }
+
+    override fun getDoubleTapActionFlow(): Flow<DoubleTapAction> =
+        dataStore.data.map {
+            valueOfOrNull<DoubleTapAction>(it[doubleTapAction] ?: DoubleTapAction.NONE.name)
+                ?: DoubleTapAction.NONE
+        }
+
+    override suspend fun updateDoubleTapAction(action: DoubleTapAction) {
+        dataStore.edit { it[doubleTapAction] = action.name }
+    }
+
+    override fun getShowSectionLabelsFlow(): Flow<Boolean> =
+        dataStore.data.map { it[showSectionLabels] ?: true }
+
+    override suspend fun updateShowSectionLabels(enabled: Boolean) {
+        dataStore.edit { it[showSectionLabels] = enabled }
+    }
+
+    override fun getDuetViewFlow(): Flow<Boolean> = dataStore.data.map { it[duetView] ?: true }
+
+    override suspend fun updateDuetView(enabled: Boolean) {
+        dataStore.edit { it[duetView] = enabled }
+    }
+
+    override fun getInlineWordRomanizationFlow(): Flow<Boolean> =
+        dataStore.data.map { it[inlineWordRomanization] ?: false }
+
+    override suspend fun updateInlineWordRomanization(enabled: Boolean) {
+        dataStore.edit { it[inlineWordRomanization] = enabled }
+    }
+
+    override fun getLineSyncedWordHighlightFlow(): Flow<Boolean> =
+        dataStore.data.map { it[lineSyncedWordHighlight] ?: false }
+
+    override suspend fun updateLineSyncedWordHighlight(enabled: Boolean) {
+        dataStore.edit { it[lineSyncedWordHighlight] = enabled }
+    }
+
+    override fun getActionButtonsGlowFlow(): Flow<Boolean> =
+        dataStore.data.map { it[actionButtonsGlow] ?: false }
+
+    override suspend fun updateActionButtonsGlow(enabled: Boolean) {
+        dataStore.edit { it[actionButtonsGlow] = enabled }
     }
 
     override fun getFullScreenFlow(): Flow<Boolean> =

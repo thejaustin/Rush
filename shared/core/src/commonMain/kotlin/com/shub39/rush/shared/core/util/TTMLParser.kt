@@ -23,10 +23,56 @@ import com.shub39.rush.shared.core.dataclasses.SpanInfo
 object TTMLParser {
 
     private val pRegex = Regex("""(?s)<p\s+([^>]*)>(.*?)</p>""")
+    private val divRegex = Regex("""(?s)<div\s*([^>]*)>(.*?)</div>""")
     private val childRegex = Regex("""(?s)<span\s+([^>]*)>(.*?)</span>|([^<]+)""")
     private val attrRegex = Regex("""([\w:]+)="([^"]*)"""")
     private val spanRegex = Regex("""(?s)<span\s+([^>]*)>(.*?)</span>""")
     private val tagRegex = Regex("""<[^>]+>""")
+
+    private data class SpanElement(val attrs: String, val content: String, val endExclusive: Int)
+
+    private val openSpanRegex = Regex("""(?s)<span\s+([^>]*)>""")
+    private val anySpanTagRegex = Regex("""(?s)<span\b[^>]*>|</span>""")
+
+    private fun findTopLevelSpans(content: String): List<SpanElement> {
+        val result = mutableListOf<SpanElement>()
+        var searchFrom = 0
+        while (searchFrom < content.length) {
+            val openMatch = openSpanRegex.find(content, searchFrom) ?: break
+            val attrs = openMatch.groupValues[1]
+            val contentStart = openMatch.range.last + 1
+            var depth = 1
+            var cursor = contentStart
+            var closeStart = -1
+            var closeEnd = -1
+            while (depth > 0 && cursor < content.length) {
+                val tag = anySpanTagRegex.find(content, cursor) ?: break
+                if (tag.value == "</span>") {
+                    depth--
+                    if (depth == 0) {
+                        closeStart = tag.range.first
+                        closeEnd = tag.range.last + 1
+                    }
+                } else {
+                    depth++
+                }
+                cursor = tag.range.last + 1
+            }
+            if (closeStart >= 0) {
+                result.add(
+                    SpanElement(
+                        attrs = attrs,
+                        content = content.substring(contentStart, closeStart),
+                        endExclusive = closeEnd,
+                    )
+                )
+                searchFrom = closeEnd
+            } else {
+                break
+            }
+        }
+        return result
+    }
 
     fun isValidTTML(ttml: String): Boolean {
         val parsedLines = parseTTML(ttml)
@@ -52,9 +98,20 @@ object TTMLParser {
         val lines = mutableListOf<ParsedLine>()
 
         try {
-            val pMatches = pRegex.findAll(ttml)
+            val divMatches = divRegex.findAll(ttml).toList()
+            val paragraphsWithParts: List<Pair<String?, MatchResult>> =
+                if (divMatches.isNotEmpty()) {
+                    divMatches.flatMap { divMatch ->
+                        val divAttrs = parseAttributes(divMatch.groupValues[1])
+                        val songPart =
+                            divAttrs.getAttributeByLocalName("songPart").takeIf { it.isNotEmpty() }
+                        pRegex.findAll(divMatch.groupValues[2]).map { songPart to it }.toList()
+                    }
+                } else {
+                    pRegex.findAll(ttml).map { null to it }.toList()
+                }
 
-            for (pMatch in pMatches) {
+            for ((songPart, pMatch) in paragraphsWithParts) {
                 val pAttributesStr = pMatch.groupValues[1]
                 val pContent = pMatch.groupValues[2]
 
@@ -65,14 +122,15 @@ object TTMLParser {
                 val startTime = parseTime(begin)
                 val spanInfos = mutableListOf<SpanInfo>()
                 val backgroundLines = mutableListOf<ParsedLine>()
+                var romanText: String? = null
 
                 val agent = pAttributes.getAttributeByLocalName("agent").ifEmpty { null }
 
-                val children = childRegex.findAll(pContent)
+                val children = findTopLevelSpans(pContent)
 
                 for (child in children) {
-                    val spanAttrStr = child.groupValues[1]
-                    val spanContent = child.groupValues[2]
+                    val spanAttrStr = child.attrs
+                    val spanContent = child.content
 
                     if (spanAttrStr.isNotEmpty()) {
                         val spanAttributes = parseAttributes(spanAttrStr)
@@ -86,21 +144,28 @@ object TTMLParser {
                                     backgroundLines.add(bgLine)
                                 }
                             }
-                            "x-translation",
-                            "x-roman" -> {
+                            "x-translation" -> {
                                 // Skip
+                            }
+                            "x-roman" -> {
+                                romanText =
+                                    unescapeHtml(getDirectTextContent(spanContent).trim()).takeIf {
+                                        it.isNotEmpty()
+                                    }
                             }
                             else -> {
                                 val wordBegin = spanAttributes["begin"] ?: ""
                                 val wordEnd = spanAttributes["end"] ?: ""
-                                val wordText = unescapeHtml(spanContent.trim())
+                                val wordText =
+                                    unescapeHtml(getDirectTextContent(spanContent).trim())
+                                val wordRomaji = extractRomajiFromSpan(spanContent)
 
                                 if (
                                     wordText.isNotEmpty() &&
                                         wordBegin.isNotEmpty() &&
                                         wordEnd.isNotEmpty()
                                 ) {
-                                    val nextPart = pContent.substring(child.range.last + 1)
+                                    val nextPart = pContent.substring(child.endExclusive)
                                     val hasTrailingSpace =
                                         nextPart.takeWhile { it != '<' }.any { it.isWhitespace() }
 
@@ -110,6 +175,7 @@ object TTMLParser {
                                             startTime = parseTime(wordBegin),
                                             endTime = parseTime(wordEnd),
                                             hasTrailingSpace = hasTrailingSpace,
+                                            romaji = wordRomaji,
                                         )
                                     )
                                 }
@@ -131,6 +197,8 @@ object TTMLParser {
                             agent = agent,
                             isBackground = false,
                             backgroundLines = backgroundLines,
+                            songPart = songPart,
+                            romanText = romanText,
                         )
                     )
                 }
@@ -235,17 +303,30 @@ object TTMLParser {
         return unescapeHtml(sb.toString().replace(tagRegex, ""))
     }
 
+    private fun extractRomajiFromSpan(content: String): String? {
+        for (match in spanRegex.findAll(content)) {
+            val attrs = parseAttributes(match.groupValues[1])
+            if (attrs.getAttributeByLocalName("role") == "x-roman") {
+                val text = unescapeHtml(match.groupValues[2].replace(tagRegex, "").trim())
+                if (text.isNotEmpty()) return text
+            }
+        }
+        return null
+    }
+
     private fun mergeSpansIntoWords(spanInfos: List<SpanInfo>): List<ParsedWord> {
         if (spanInfos.isEmpty()) return emptyList()
 
         val words = mutableListOf<ParsedWord>()
         var currentText = StringBuilder()
+        var currentRomaji = StringBuilder()
         var currentStartTime = spanInfos[0].startTime
         var currentEndTime = spanInfos[0].endTime
 
         for ((index, span) in spanInfos.withIndex()) {
             if (index == 0) {
                 currentText.append(span.text)
+                span.romaji?.let { currentRomaji.append(it) }
                 currentStartTime = span.startTime
                 currentEndTime = span.endTime
             } else {
@@ -257,14 +338,17 @@ object TTMLParser {
                                 text = currentText.toString().trim(),
                                 startTime = currentStartTime,
                                 endTime = currentEndTime,
+                                romaji = currentRomaji.toString().trim().takeIf { it.isNotEmpty() },
                             )
                         )
                     }
                     currentText = StringBuilder(span.text)
+                    currentRomaji = StringBuilder(span.romaji ?: "")
                     currentStartTime = span.startTime
                     currentEndTime = span.endTime
                 } else {
                     currentText.append(span.text)
+                    span.romaji?.let { currentRomaji.append(it) }
                     currentEndTime = span.endTime
                 }
             }
@@ -276,6 +360,7 @@ object TTMLParser {
                     text = currentText.toString().trim(),
                     startTime = currentStartTime,
                     endTime = currentEndTime,
+                    romaji = currentRomaji.toString().trim().takeIf { it.isNotEmpty() },
                 )
             )
         }

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.enums.Sources
 import com.shub39.rush.shared.ui.copyToClipboard
+import com.shub39.rush.shared.ui.glowBackground
 import com.shub39.rush.shared.ui.lyrics.LyricsPageAction
 import com.shub39.rush.shared.ui.sortMapByKeys
 import kotlinx.coroutines.launch
@@ -58,6 +59,8 @@ fun Actions(
     onShare: () -> Unit,
     onEdit: () -> Unit,
     isCustomisationsOpened: Boolean,
+    glowEnabled: Boolean = false,
+    glowMultiplier: Float = 0f,
 ) {
     val clipboardManager = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
@@ -151,6 +154,18 @@ fun Actions(
                 } else {
                     IconButtonDefaults.iconButtonColors()
                 },
+            modifier =
+                Modifier.run {
+                    if (state.sync && glowEnabled) {
+                        glowBackground(
+                            radius = (12 * glowMultiplier).dp,
+                            shape = IconButtonDefaults.standardShape,
+                            color = cardContent,
+                        )
+                    } else {
+                        this
+                    }
+                },
         ) {
             Icon(
                 painter = painterResource(Res.drawable.sync),
@@ -188,6 +203,18 @@ fun Actions(
                     )
                 } else {
                     IconButtonDefaults.iconButtonColors()
+                },
+            modifier =
+                Modifier.run {
+                    if (state.rushEnabled && glowEnabled) {
+                        glowBackground(
+                            radius = (12 * glowMultiplier).dp,
+                            shape = IconButtonDefaults.standardShape,
+                            color = cardContent,
+                        )
+                    } else {
+                        this
+                    }
                 },
         ) {
             Icon(

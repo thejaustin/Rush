@@ -132,4 +132,33 @@ class TTMLParserTest {
         assertEquals(123.45, lines[2].startTime) // 120 + 3.45
         assertEquals(3.45, lines[3].startTime)
     }
+
+    @Test
+    fun testParseSongPartAndRomanization() {
+        val ttml =
+            """
+            <tt><body>
+                <div itunes:songPart="Chorus">
+                    <p begin="1.0" end="4.0" ttm:agent="v1">
+                        <span begin="1.0" end="2.0">世界<span ttm:role="x-roman">sekai</span></span>
+                        <span begin="2.5" end="3.5">こんにちは<span ttm:role="x-roman">konnichiwa</span></span>
+                        <span ttm:role="x-roman">sekai konnichiwa</span>
+                    </p>
+                </div>
+            </body></tt>
+            """
+                .trimIndent()
+
+        val lines = TTMLParser.parseTTML(ttml)
+        assertEquals(1, lines.size)
+        val line = lines[0]
+        assertEquals("Chorus", line.songPart)
+        assertEquals("v1", line.agent)
+        assertEquals("sekai konnichiwa", line.romanText)
+        assertEquals(2, line.words.size)
+        assertEquals("世界", line.words[0].text)
+        assertEquals("sekai", line.words[0].romaji)
+        assertEquals("こんにちは", line.words[1].text)
+        assertEquals("konnichiwa", line.words[1].romaji)
+    }
 }

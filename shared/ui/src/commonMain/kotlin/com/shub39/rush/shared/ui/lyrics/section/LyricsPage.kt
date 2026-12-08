@@ -24,6 +24,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +59,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
@@ -65,6 +69,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,6 +95,7 @@ import com.shub39.rush.shared.core.dataclasses.Lyric
 import com.shub39.rush.shared.core.dataclasses.LyricsPrefs
 import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.enums.CardColors
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
 import com.shub39.rush.shared.ui.LocalWindowSizeClass
@@ -131,6 +137,7 @@ import com.shub39.rush.shared.ui.rushmode.RushState
 import com.shub39.rush.shared.ui.session.SessionState
 import com.shub39.rush.shared.ui.theme.flexFontRounded
 import com.shub39.rush.shared.ui.toAlignment
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
@@ -173,6 +180,38 @@ fun LyricsPageContent(
 
         var controlsVisible by remember { mutableStateOf(true) }
         var interactionCount by remember { mutableIntStateOf(0) }
+
+        val currentFontSize by rememberUpdatedState(state.textPrefs.fontSize)
+        val currentLineHeight by rememberUpdatedState(state.textPrefs.lineHeight)
+        var zoomEventCount by remember { mutableIntStateOf(0) }
+        var showSizeHud by remember { mutableStateOf(false) }
+
+        LaunchedEffect(zoomEventCount) {
+            if (zoomEventCount > 0) {
+                showSizeHud = true
+                delay(1500.milliseconds)
+                showSizeHud = false
+            }
+        }
+
+        val transformableState = rememberTransformableState { _, zoomChange, _, _ ->
+            if (zoomChange != 1f) {
+                val newSize = (currentFontSize * zoomChange).coerceIn(16f, 50f)
+                val newLineHeight = (currentLineHeight * zoomChange).coerceIn(16f, 55f)
+                action(LyricsPageAction.OnFontSizeChange(newSize))
+                action(LyricsPageAction.OnLineHeightChange(newLineHeight))
+                zoomEventCount++
+            }
+        }
+
+        val currentDoubleTapAction by rememberUpdatedState(state.doubleTapAction)
+        val currentFullscreen by rememberUpdatedState(state.fullscreen)
+        val currentHideUI by rememberUpdatedState(state.hideUI)
+        val currentSync by rememberUpdatedState(state.sync)
+        val currentSyncedAvailable by rememberUpdatedState(state.syncedAvailable)
+
+        val glowEnabled =
+            state.actionButtonsGlow && (state.lyricsBackground in audioDependentBackgrounds)
 
         val glowMultiplier by
             animateFloatAsState(
@@ -236,15 +275,43 @@ fun LyricsPageContent(
         // Content Start
         Box(
             modifier =
-                Modifier.fillMaxSize().keepScreenOn().pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            awaitPointerEvent(pass = PointerEventPass.Initial)
-                            controlsVisible = true
-                            interactionCount++
+                Modifier.fillMaxSize()
+                    .keepScreenOn()
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent(pass = PointerEventPass.Initial)
+                                controlsVisible = true
+                                interactionCount++
+                            }
                         }
                     }
-                }
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onDoubleTap = {
+                                when (currentDoubleTapAction) {
+                                    DoubleTapAction.RESET_FONT_SIZE -> {
+                                        action(LyricsPageAction.OnFontSizeChange(28f))
+                                        action(LyricsPageAction.OnLineHeightChange(32f))
+                                        zoomEventCount++
+                                    }
+                                    DoubleTapAction.TOGGLE_FULLSCREEN ->
+                                        action(
+                                            LyricsPageAction.OnFullscreenChange(!currentFullscreen)
+                                        )
+                                    DoubleTapAction.TOGGLE_HIDE_UI ->
+                                        action(LyricsPageAction.OnHideUIToggle(!currentHideUI))
+                                    DoubleTapAction.TOGGLE_SYNC -> {
+                                        if (currentSyncedAvailable) {
+                                            action(LyricsPageAction.OnSync(!currentSync))
+                                        }
+                                    }
+                                    DoubleTapAction.NONE -> {}
+                                }
+                            }
+                        )
+                    }
+                    .transformable(state = transformableState, lockRotationOnZoomPan = true)
         ) {
             Card(
                 modifier = Modifier.fillMaxSize().rushSharedBounds("lyrics_card_container"),
@@ -401,6 +468,8 @@ fun LyricsPageContent(
                                                             onEdit = onNavigateToCustomisations,
                                                             isCustomisationsOpened =
                                                                 isCustomisationsOpened,
+                                                            glowEnabled = glowEnabled,
+                                                            glowMultiplier = glowMultiplier,
                                                         )
                                                     }
                                                 }
@@ -473,6 +542,8 @@ fun LyricsPageContent(
                                                     onShare = onShare,
                                                     onEdit = onNavigateToCustomisations,
                                                     isCustomisationsOpened = isCustomisationsOpened,
+                                                    glowEnabled = glowEnabled,
+                                                    glowMultiplier = glowMultiplier,
                                                 )
                                             }
 
@@ -583,6 +654,28 @@ fun LyricsPageContent(
                             }
                         }
                     }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = showSizeHud,
+                enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 64.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = cardContent.copy(alpha = 0.18f),
+                    contentColor = cardContent,
+                ) {
+                    Text(
+                        text = "${state.textPrefs.fontSize.roundToInt()} sp",
+                        style =
+                            MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = flexFontRounded()
+                            ),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
                 }
             }
 

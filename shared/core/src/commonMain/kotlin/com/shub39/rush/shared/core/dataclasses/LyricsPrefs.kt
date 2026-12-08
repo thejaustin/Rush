@@ -17,6 +17,7 @@
 package com.shub39.rush.shared.core.dataclasses
 
 import com.shub39.rush.shared.core.enums.CardColors
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
 
@@ -42,4 +43,10 @@ data class LyricsPrefs(
     val romanizationEnabled: Boolean = false,
     val hideUI: Boolean = false,
     val fitToScreen: Boolean = false,
+    val doubleTapAction: DoubleTapAction = DoubleTapAction.NONE,
+    val showSectionLabels: Boolean = true,
+    val duetView: Boolean = true,
+    val inlineWordRomanization: Boolean = false,
+    val lineSyncedWordHighlight: Boolean = false,
+    val actionButtonsGlow: Boolean = false,
 )

@@ -25,6 +25,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.shub39.rush.shared.core.enums.AppTheme
 import com.shub39.rush.shared.core.enums.Fonts
 import com.shub39.rush.shared.core.enums.PaletteStyle
+import com.shub39.rush.shared.core.enums.SavedToolbarStyle
 import com.shub39.rush.shared.core.enums.SortOrder
 import com.shub39.rush.shared.core.interfaces.OtherPreferences
 import com.shub39.rush.shared.core.valueOfOrNull
@@ -40,6 +41,8 @@ class OtherPreferencesImpl(private val datastore: DataStore<Preferences>) : Othe
             preferences[paletteStyle] = PaletteStyle.TONALSPOT.name
             preferences[materialTheme] = false
             preferences[selectedFont] = Fonts.GOOGLE_SANS.name
+            preferences[topBarBlur] = true
+            preferences[savedToolbarStyle] = SavedToolbarStyle.FLOATING.name
         }
     }
 
@@ -52,6 +55,8 @@ class OtherPreferencesImpl(private val datastore: DataStore<Preferences>) : Othe
         private val sortOrder = stringPreferencesKey("sort_order")
         private val selectedFont = stringPreferencesKey("font")
         private val rushMode = booleanPreferencesKey("rush_mode_enabled")
+        private val topBarBlur = booleanPreferencesKey("top_bar_blur")
+        private val savedToolbarStyle = stringPreferencesKey("saved_toolbar_style")
     }
 
     override fun getRushModeFlow(): Flow<Boolean> =
@@ -126,5 +131,23 @@ class OtherPreferencesImpl(private val datastore: DataStore<Preferences>) : Othe
 
     override suspend fun updateFonts(font: Fonts) {
         datastore.edit { settings -> settings[selectedFont] = font.name }
+    }
+
+    override fun getTopBarBlurFlow(): Flow<Boolean> =
+        datastore.data.map { prefs -> prefs[topBarBlur] ?: true }
+
+    override suspend fun updateTopBarBlur(enabled: Boolean) {
+        datastore.edit { settings -> settings[topBarBlur] = enabled }
+    }
+
+    override fun getSavedToolbarStyleFlow(): Flow<SavedToolbarStyle> =
+        datastore.data.map { prefs ->
+            valueOfOrNull<SavedToolbarStyle>(
+                prefs[savedToolbarStyle] ?: SavedToolbarStyle.FLOATING.name
+            ) ?: SavedToolbarStyle.FLOATING
+        }
+
+    override suspend fun updateSavedToolbarStyle(style: SavedToolbarStyle) {
+        datastore.edit { settings -> settings[savedToolbarStyle] = style.name }
     }
 }

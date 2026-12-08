@@ -18,6 +18,7 @@ package com.shub39.rush.shared.core.interfaces
 
 import com.shub39.rush.shared.core.dataclasses.LyricsPrefs
 import com.shub39.rush.shared.core.enums.CardColors
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
 import kotlinx.coroutines.flow.Flow
@@ -90,4 +91,28 @@ interface LyricsPagePreferences {
     fun getFitToScreenFlow(): Flow<Boolean>
 
     suspend fun updateFitToScreen(enabled: Boolean)
+
+    fun getDoubleTapActionFlow(): Flow<DoubleTapAction>
+
+    suspend fun updateDoubleTapAction(action: DoubleTapAction)
+
+    fun getShowSectionLabelsFlow(): Flow<Boolean>
+
+    suspend fun updateShowSectionLabels(enabled: Boolean)
+
+    fun getDuetViewFlow(): Flow<Boolean>
+
+    suspend fun updateDuetView(enabled: Boolean)
+
+    fun getInlineWordRomanizationFlow(): Flow<Boolean>
+
+    suspend fun updateInlineWordRomanization(enabled: Boolean)
+
+    fun getLineSyncedWordHighlightFlow(): Flow<Boolean>
+
+    suspend fun updateLineSyncedWordHighlight(enabled: Boolean)
+
+    fun getActionButtonsGlowFlow(): Flow<Boolean>
+
+    suspend fun updateActionButtonsGlow(enabled: Boolean)
 }

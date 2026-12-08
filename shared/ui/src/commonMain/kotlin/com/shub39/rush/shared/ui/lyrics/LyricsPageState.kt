@@ -22,6 +22,7 @@ import com.shub39.rush.shared.core.dataclasses.ExtractedColors
 import com.shub39.rush.shared.core.dataclasses.LyricsPrefs
 import com.shub39.rush.shared.core.dataclasses.SongUi
 import com.shub39.rush.shared.core.enums.CardColors
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
 import com.shub39.rush.shared.core.enums.Sources
@@ -125,6 +126,24 @@ data class LyricsPageState(
 
     val fitToScreen: Boolean
         get() = prefs.fitToScreen
+
+    val doubleTapAction: DoubleTapAction
+        get() = prefs.doubleTapAction
+
+    val showSectionLabels: Boolean
+        get() = prefs.showSectionLabels
+
+    val duetView: Boolean
+        get() = prefs.duetView
+
+    val inlineWordRomanization: Boolean
+        get() = prefs.inlineWordRomanization
+
+    val lineSyncedWordHighlight: Boolean
+        get() = prefs.lineSyncedWordHighlight
+
+    val actionButtonsGlow: Boolean
+        get() = prefs.actionButtonsGlow
 }
 
 sealed interface LyricsState {

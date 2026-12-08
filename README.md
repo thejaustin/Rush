@@ -7,9 +7,9 @@
 
 I keep this fork close to upstream and merge new upstream releases when they land. Sometimes a fix I want isn't out upstream yet, or something I use got removed, so those changes live here. I build it on my phone with AI help, so expect the odd rough edge.
 
-Last synced with upstream **7.2.0**. Fork versions look like `7.2.0-p1`: the upstream version plus my patch number.
+Last synced with upstream **7.5.4**. Fork versions look like `7.5.4-p1`: the upstream version plus my patch number.
 
-| Area | Upstream 7.2.0 | This fork |
+| Area | Upstream 7.5.4 | This fork |
 |---|---|---|
 | Genius lyrics in GitHub builds | Needs a private API key that only the Play build has ([#317](https://github.com/shub39/Rush/issues/317) is still open) | Loads the song page in a built-in browser view on Android, no key needed. If that fails there's an "Open on Genius" button |
 | False `[INSTRUMENTAL]` lyrics saved by older versions ([#313](https://github.com/shub39/Rush/issues/313)) | Stay saved | Fetched again the next time you open Genius lyrics |
@@ -17,11 +17,13 @@ Last synced with upstream **7.2.0**. Fork versions look like `7.2.0-p1`: the ups
 | Share card fit option | Not available | Scale a card to fit, including multi-line themes |
 | Lines on a share card | No limit | Max Lines slider, so you pick the limit |
 | Share card preview | Long cards can sit behind the toolbar | Leaves room for the toolbar |
-| Spotify song detection | Delayed check isn't cancelled if another player takes over | Cancelled, so it doesn't jump back to the wrong song |
+| App UI style toggles | Single layout | Toggle Progressive Blur vs Classic Solid app bars, and Floating vs Classic Top Saved page toolbar |
+| Lyrics visual & reading options | Removed / not present | Optional Word-by-Word highlight for line-synced lyrics, Audio-Reactive Glow on action buttons, Duet View, Section Labels, Word-Level Romanization, Pinch-to-Zoom font size, and configurable Double-Tap actions |
+| Spotify song detection | Delayed check isn't cancelled if another player takes over | Cancelled and deduplicated cleanly, plus background session re-scan on resume |
 
 Same as upstream: word-synced lyrics from LyricsPlus are gone, because those servers no longer respond. Songs you already saved keep theirs.
 
-Comparison last checked 2026-11-06. Anything here can stop being true once upstream catches up, and when it does I'll drop my version.
+Comparison last checked 2026-12-08. Anything here can stop being true once upstream catches up, and when it does I'll drop my version.
 
 ![](fastlane/metadata/android/en-US/images/featureGraphic.png)
 

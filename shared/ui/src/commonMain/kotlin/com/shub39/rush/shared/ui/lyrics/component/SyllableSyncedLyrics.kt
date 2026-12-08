@@ -16,8 +16,11 @@
  */
 package com.shub39.rush.shared.ui.lyrics.component
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +31,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +65,7 @@ import com.shub39.rush.shared.core.dataclasses.LyricsPrefs
 import com.shub39.rush.shared.core.dataclasses.ParsedLine
 import com.shub39.rush.shared.core.dataclasses.ParsedWord
 import com.shub39.rush.shared.core.dataclasses.SongUi
+import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.ui.RushPreviewWrapper
 import com.shub39.rush.shared.ui.lyrics.LyricsPageAction
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
@@ -69,6 +75,7 @@ import com.shub39.rush.shared.ui.lyrics.TextPrefs
 import com.shub39.rush.shared.ui.lyrics.calculateLineProgress
 import com.shub39.rush.shared.ui.lyrics.toTransformOrigin
 import com.shub39.rush.shared.ui.theme.flexFontEmphasis
+import com.shub39.rush.shared.ui.theme.flexFontRounded
 import com.shub39.rush.shared.ui.toAlignment
 import com.shub39.rush.shared.ui.toArrangement
 import com.shub39.rush.shared.ui.toTextAlignment
@@ -98,6 +105,9 @@ fun SyllableSyncedLyrics(
             if (state.romanizationEnabled) song.romanizedTtmlLyrics else emptyMap()
         }
 
+    val distinctAgents = remember(ttmlLyrics) { ttmlLyrics.mapNotNull { it.agent }.distinct() }
+    val isDuetSong = distinctAgents.size >= 2
+
     BaseSyncedLyrics(
         state = state,
         playbackInfo = playbackInfo,
@@ -109,6 +119,24 @@ fun SyllableSyncedLyrics(
     ) { index, line, blur ->
         val currentTime = playbackInfo.position
         val isCurrent = index == currentPlayingIndex
+
+        val prevSongPart =
+            remember(index, ttmlLyrics) {
+                if (index == 0) null
+                else ttmlLyrics.take(index).lastOrNull { it.songPart != null }?.songPart
+            }
+        val showSectionLabel =
+            state.showSectionLabels && line.songPart != null && line.songPart != prevSongPart
+
+        val romanizedText =
+            if (state.romanizationEnabled) {
+                line.romanText ?: romanizedTtml[line.startTime]
+            } else null
+
+        val lineAlignment =
+            if (state.duetView && isDuetSong && line.agent != null) {
+                if (line.agent == distinctAgents[0]) LyricsAlignment.START else LyricsAlignment.END
+            } else state.textPrefs.lyricsAlignment
 
         val nextTime = ttmlLyrics.getOrNull(index + 1)?.startTime
         val progress =
@@ -150,20 +178,61 @@ fun SyllableSyncedLyrics(
                 label = "textColor",
             )
 
-        SyllableLine(
-            textPrefs = state.textPrefs,
-            blur = blur,
-            action = action,
-            line = line,
-            romanizedText = romanizedTtml[line.startTime],
-            textColor = textColor,
-            scale = scale,
-            currentTime = currentTime,
-            animatedProgress = animatedProgress,
-            underTextAlpha = underTextAlpha,
-            isCurrent = isCurrent,
-            expressiveSyllables = state.expressiveSyllables,
-        )
+        Column {
+            AnimatedVisibility(
+                visible = showSectionLabel,
+                enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+            ) {
+                SectionLabel(
+                    label = line.songPart ?: "",
+                    color = cardContent,
+                    alignment = lineAlignment,
+                )
+            }
+
+            SyllableLine(
+                textPrefs = state.textPrefs.copy(lyricsAlignment = lineAlignment),
+                blur = blur,
+                action = action,
+                line = line,
+                romanizedText = romanizedText,
+                textColor = textColor,
+                scale = scale,
+                currentTime = currentTime,
+                animatedProgress = animatedProgress,
+                underTextAlpha = underTextAlpha,
+                isCurrent = isCurrent,
+                expressiveSyllables = state.expressiveSyllables,
+                inlineWordRomanization = state.inlineWordRomanization,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SectionLabel(
+    label: String,
+    color: Color,
+    alignment: LyricsAlignment,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalArrangement = alignment.toArrangement(),
+    ) {
+        Surface(color = color.copy(alpha = 0.14f), shape = RoundedCornerShape(100)) {
+            Text(
+                text = label.uppercase(),
+                color = color.copy(alpha = 0.7f),
+                style =
+                    MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = flexFontRounded(),
+                        letterSpacing = 1.5.sp,
+                    ),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
     }
 }
 
@@ -181,6 +250,7 @@ fun SyllableLine(
     underTextAlpha: Float,
     isCurrent: Boolean,
     expressiveSyllables: Boolean,
+    inlineWordRomanization: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
@@ -209,6 +279,9 @@ fun SyllableLine(
                     horizontalAlignment = textPrefs.lyricsAlignment.toAlignment(),
                     modifier = Modifier.padding(vertical = 6.dp),
                 ) {
+                    val hasInlineRomaji =
+                        inlineWordRomanization && line.words.any { !it.romaji.isNullOrBlank() }
+
                     FlowRow(horizontalArrangement = textPrefs.lyricsAlignment.toArrangement()) {
                         line.words.forEach { word ->
                             SyllableWord(
@@ -219,12 +292,13 @@ fun SyllableLine(
                                 textColor = textColor,
                                 underTextAlpha = underTextAlpha,
                                 scale = scale,
+                                showInlineRomaji = hasInlineRomaji,
                             )
                         }
                     }
 
-                    // Romanized text below
-                    if (!romanizedText.isNullOrBlank()) {
+                    // Romanized text below (skip full line when word-level romaji is shown)
+                    if (!romanizedText.isNullOrBlank() && !hasInlineRomaji) {
                         Text(
                             text = romanizedText,
                             fontWeight = FontWeight.Normal,
@@ -268,6 +342,7 @@ private fun SyllableWord(
     textColor: Color,
     underTextAlpha: Float,
     scale: Float,
+    showInlineRomaji: Boolean = false,
 ) {
     val wordStartTimeMs = remember(word) { (word.startTime * 1000).toLong() }
     val wordEndTimeMs = remember(word) { (word.endTime * 1000).toLong() }
@@ -347,73 +422,89 @@ private fun SyllableWord(
             } else textStyle1
         }
 
-    Box(
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
             Modifier.padding(horizontal = 4.dp).graphicsLayer {
                 scaleX = wordScale
                 scaleY = wordScale
-            }
+            },
     ) {
-        // skeleton
-        Text(text = word.text, style = textStyle2, modifier = Modifier.alpha(0f))
+        Box {
+            // skeleton
+            Text(text = word.text, style = textStyle2, modifier = Modifier.alpha(0f))
 
-        Box(
-            modifier =
-                Modifier.matchParentSize()
-                    .blur(radius = glowAlpha.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
-                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                    .drawWithContent {
-                        drawContent()
-                        if (animatedProgress > 0f) {
-                            val feather = 16.dp.toPx()
-                            val x = (size.width + feather) * animatedProgress
-                            drawRect(
-                                brush =
-                                    Brush.horizontalGradient(
-                                        0f to Color.Transparent,
-                                        ((x - feather) / size.width).coerceIn(0f, 1f) to
-                                            Color.Transparent,
-                                        (x / size.width).coerceIn(0f, 1f) to Color.Black,
-                                        1f to Color.Black,
-                                    ),
-                                blendMode = BlendMode.DstIn,
-                            )
-                        }
-                    }
-        ) {
-            Text(
-                text = word.text,
-                style = textStyle1,
-                color = textColor.copy(alpha = underTextAlpha),
-            )
-        }
-
-        Box(
-            modifier =
-                Modifier.matchParentSize()
-                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                    .drawWithContent {
-                        if (animatedProgress > 0f) {
+            Box(
+                modifier =
+                    Modifier.matchParentSize()
+                        .blur(radius = glowAlpha.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                        .drawWithContent {
                             drawContent()
-                            if (animatedProgress < 1f) {
+                            if (animatedProgress > 0f) {
                                 val feather = 16.dp.toPx()
                                 val x = (size.width + feather) * animatedProgress
                                 drawRect(
                                     brush =
                                         Brush.horizontalGradient(
-                                            0f to Color.Black,
+                                            0f to Color.Transparent,
                                             ((x - feather) / size.width).coerceIn(0f, 1f) to
-                                                Color.Black,
-                                            (x / size.width).coerceIn(0f, 1f) to Color.Transparent,
-                                            1f to Color.Transparent,
+                                                Color.Transparent,
+                                            (x / size.width).coerceIn(0f, 1f) to Color.Black,
+                                            1f to Color.Black,
                                         ),
                                     blendMode = BlendMode.DstIn,
                                 )
                             }
                         }
-                    }
-        ) {
-            Text(text = word.text, style = textStyle2, color = textColor)
+            ) {
+                Text(
+                    text = word.text,
+                    style = textStyle1,
+                    color = textColor.copy(alpha = underTextAlpha),
+                )
+            }
+
+            Box(
+                modifier =
+                    Modifier.matchParentSize()
+                        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                        .drawWithContent {
+                            if (animatedProgress > 0f) {
+                                drawContent()
+                                if (animatedProgress < 1f) {
+                                    val feather = 16.dp.toPx()
+                                    val x = (size.width + feather) * animatedProgress
+                                    drawRect(
+                                        brush =
+                                            Brush.horizontalGradient(
+                                                0f to Color.Black,
+                                                ((x - feather) / size.width).coerceIn(0f, 1f) to
+                                                    Color.Black,
+                                                (x / size.width).coerceIn(0f, 1f) to
+                                                    Color.Transparent,
+                                                1f to Color.Transparent,
+                                            ),
+                                        blendMode = BlendMode.DstIn,
+                                    )
+                                }
+                            }
+                        }
+            ) {
+                Text(text = word.text, style = textStyle2, color = textColor)
+            }
+        }
+
+        val romaji = word.romaji
+        if (showInlineRomaji && !romaji.isNullOrBlank()) {
+            Text(
+                text = romaji,
+                fontWeight = FontWeight.Normal,
+                color = textColor.copy(alpha = 0.7f),
+                fontSize = (textPrefs.fontSize * 0.45f).coerceAtLeast(10f).sp,
+                lineHeight = (textPrefs.fontSize * 0.55f).coerceAtLeast(12f).sp,
+                maxLines = 1,
+            )
         }
     }
 }

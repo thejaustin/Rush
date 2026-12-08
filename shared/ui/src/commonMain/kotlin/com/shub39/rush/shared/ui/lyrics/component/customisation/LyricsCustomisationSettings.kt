@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.shub39.rush.shared.core.enums.CardColors
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.ui.allBackgrounds
 import com.shub39.rush.shared.ui.audioDependentBackgrounds
@@ -141,6 +142,46 @@ fun LazyListScope.lyricsCustomisationSettings(
                         )
                     },
                 )
+
+                ListItem(
+                    colors = listItemColors(),
+                    modifier = Modifier.clip(middleItemShape()),
+                    content = {
+                        Text(text = stringResource(Res.string.line_synced_word_highlight))
+                    },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(Res.string.line_synced_word_highlight_desc),
+                            modifier = Modifier.basicMarquee(),
+                        )
+                    },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = state.lineSyncedWordHighlight,
+                            onCheckedChange = {
+                                onAction(LyricsPageAction.OnLineSyncedWordHighlightChange(it))
+                            },
+                        )
+                    },
+                )
+
+                ListItem(
+                    colors = listItemColors(),
+                    modifier = Modifier.clip(middleItemShape()),
+                    content = { Text(text = stringResource(Res.string.duet_view)) },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(Res.string.duet_view_desc),
+                            modifier = Modifier.basicMarquee(),
+                        )
+                    },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = state.duetView,
+                            onCheckedChange = { onAction(LyricsPageAction.OnDuetViewChange(it)) },
+                        )
+                    },
+                )
             }
 
             if (isShowingSynced && blurAvailable()) {
@@ -157,6 +198,70 @@ fun LazyListScope.lyricsCustomisationSettings(
                 )
             }
 
+            if (state.lyricsBackground in audioDependentBackgrounds) {
+                ListItem(
+                    colors = listItemColors(),
+                    modifier = Modifier.clip(middleItemShape()),
+                    content = { Text(text = stringResource(Res.string.action_buttons_glow)) },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(Res.string.action_buttons_glow_desc),
+                            modifier = Modifier.basicMarquee(),
+                        )
+                    },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = state.actionButtonsGlow,
+                            onCheckedChange = {
+                                onAction(LyricsPageAction.OnActionButtonsGlowChange(it))
+                            },
+                        )
+                    },
+                )
+            }
+
+            ListItem(
+                colors = listItemColors(),
+                modifier = Modifier.clip(middleItemShape()),
+                content = { Text(text = stringResource(Res.string.section_labels)) },
+                supportingContent = {
+                    Text(
+                        text = stringResource(Res.string.section_labels_desc),
+                        modifier = Modifier.basicMarquee(),
+                    )
+                },
+                trailingContent = {
+                    ExpressiveSwitch(
+                        checked = state.showSectionLabels,
+                        onCheckedChange = {
+                            onAction(LyricsPageAction.OnShowSectionLabelsChange(it))
+                        },
+                    )
+                },
+            )
+
+            if (state.romanizationEnabled) {
+                ListItem(
+                    colors = listItemColors(),
+                    modifier = Modifier.clip(middleItemShape()),
+                    content = { Text(text = stringResource(Res.string.inline_romanization)) },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(Res.string.inline_romanization_desc),
+                            modifier = Modifier.basicMarquee(),
+                        )
+                    },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = state.inlineWordRomanization,
+                            onCheckedChange = {
+                                onAction(LyricsPageAction.OnInlineWordRomanizationChange(it))
+                            },
+                        )
+                    },
+                )
+            }
+
             ListItem(
                 colors = listItemColors(),
                 modifier = Modifier.clip(middleItemShape()),
@@ -169,6 +274,22 @@ fun LazyListScope.lyricsCustomisationSettings(
                     )
                 },
             )
+
+            ListItemCard(shape = middleItemShape()) {
+                ListSelect(
+                    title = stringResource(Res.string.double_tap_action),
+                    options = DoubleTapAction.entries.toList(),
+                    selected = state.doubleTapAction,
+                    onSelectedChange = { onAction(LyricsPageAction.OnDoubleTapActionChange(it)) },
+                    labelProvider = {
+                        Text(
+                            text = stringResource(it.toStringRes()),
+                            maxLines = 1,
+                            modifier = Modifier.basicMarquee(),
+                        )
+                    },
+                )
+            }
 
             ListItemCard(shape = endItemShape(), modifier = Modifier.animateContentSize()) {
                 ListSelect(

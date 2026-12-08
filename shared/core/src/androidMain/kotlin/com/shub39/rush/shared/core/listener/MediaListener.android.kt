@@ -42,11 +42,20 @@ actual object MediaListener {
     private var msm: MediaSessionManager? = null
     private var nls: ComponentName? = null
     private var activeMediaController: MediaController? = null
-    private val internalCallbacks = mutableMapOf<MediaSession.Token, MediaController.Callback>()
+
+    // Tracks both controller and callback so stale callbacks can be unregistered cleanly.
+    private val registeredSessions =
+        mutableMapOf<MediaSession.Token, Pair<MediaController, MediaController.Callback>>()
+
     private var initialised = false
     private var coroutineScope = CoroutineScope(Dispatchers.IO)
     private var positionUpdateJob: Job? = null
     private var spotifyDelayJob: Job? = null
+
+    // Tracks which Spotify session token has a pending delay so that repeated
+    // onActiveSessionsChanged callbacks for the same session (Samsung behaviour) don't
+    // reset the 2-second timer.
+    private var pendingSpotifyToken: MediaSession.Token? = null
 
     actual val playbackSpeedFlow: MutableSharedFlow<Float> =
         MutableSharedFlow(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -59,29 +68,28 @@ actual object MediaListener {
         if (context !is Context) return
 
         try {
+            val manager =
+                context.getSystemService(MediaSessionManager::class.java)
+                    ?: run {
+                        RushLogger.e("MediaListener", "MediaSessionManager is null")
+                        return
+                    }
+            val component = ComponentName(context, NotificationListener::class.java)
+
             if (!initialised) {
-                val manager = context.getSystemService(MediaSessionManager::class.java)
-                val component = ComponentName(context, NotificationListener::class.java)
-
-                manager?.let {
-                    it.addOnActiveSessionsChangedListener(
-                        { controllers -> onActiveSessionsChanged(controllers) },
-                        component,
-                    )
-
-                    val activeSessions = it.getActiveSessions(component)
-                    val activeSession =
-                        activeSessions.find { session -> isActive(session.playbackState) }
-                    activeMediaController = activeSession ?: activeSessions.firstOrNull()
-
-                    msm = it
-                    nls = component
-
-                    onActiveSessionsChanged(activeSessions)
-                    RushLogger.d("MediaListener", "init $it")
-                    initialised = true
-                } ?: RushLogger.e("MediaListener", "MediaSessionManager is null")
+                manager.addOnActiveSessionsChangedListener(
+                    { controllers -> onActiveSessionsChanged(controllers) },
+                    component,
+                )
+                msm = manager
+                nls = component
+                initialised = true
+                RushLogger.d("MediaListener", "init $manager")
             }
+
+            // Always re-scan active sessions so sessions started in background are picked up.
+            val sessions = manager.getActiveSessions(component)
+            onActiveSessionsChanged(sessions)
         } catch (e: Exception) {
             RushLogger.e("MediaListener", "Exception $e")
         }
@@ -116,29 +124,45 @@ actual object MediaListener {
     }
 
     private fun onActiveSessionsChanged(controllers: List<MediaController?>?) {
-        val newCallbacks = mutableMapOf<MediaSession.Token, MediaController.Callback>()
+        val activeList = controllers?.filterNotNull().orEmpty()
+        val activeTokens = activeList.mapTo(mutableSetOf()) { it.sessionToken }
 
-        controllers?.filterNotNull()?.forEach { controller ->
+        // Unregister callbacks for sessions that are no longer active
+        val staleTokens = registeredSessions.keys.filter { it !in activeTokens }
+        staleTokens.forEach { token ->
+            registeredSessions.remove(token)?.let { (oldController, oldCallback) ->
+                try {
+                    oldController.unregisterCallback(oldCallback)
+                } catch (_: Exception) {}
+            }
+        }
+
+        activeList.forEach { controller ->
             RushLogger.d("MediaListener", "Session: $controller (${controller.sessionToken})")
 
             // Spotify's MediaSession is active before metadata is populated; delay to let it
-            // settle.
-            // Track the job so a non-Spotify session activating in the window cancels it.
+            // settle. Avoid resetting the timer if the same Spotify token is already pending.
             if (controller.packageName.contains("spotify")) {
-                spotifyDelayJob?.cancel()
-                spotifyDelayJob =
-                    coroutineScope.launch {
-                        delay(2000.milliseconds)
-                        setActiveMediaSession(controller)
-                    }
+                if (
+                    pendingSpotifyToken != controller.sessionToken ||
+                        spotifyDelayJob?.isActive != true
+                ) {
+                    spotifyDelayJob?.cancel()
+                    pendingSpotifyToken = controller.sessionToken
+                    spotifyDelayJob =
+                        coroutineScope.launch {
+                            delay(2000.milliseconds)
+                            pendingSpotifyToken = null
+                            setActiveMediaSession(controller)
+                        }
+                }
             } else if (isActive(controller.playbackState)) {
                 spotifyDelayJob?.cancel()
+                pendingSpotifyToken = null
                 setActiveMediaSession(controller)
             }
 
-            if (internalCallbacks.containsKey(controller.sessionToken)) {
-                newCallbacks[controller.sessionToken] = internalCallbacks[controller.sessionToken]!!
-            } else {
+            if (!registeredSessions.containsKey(controller.sessionToken)) {
                 val callback =
                     object : MediaController.Callback() {
                         override fun onPlaybackStateChanged(state: PlaybackState?) {
@@ -151,12 +175,9 @@ actual object MediaListener {
                     }
 
                 controller.registerCallback(callback)
-                newCallbacks[controller.sessionToken] = callback
+                registeredSessions[controller.sessionToken] = controller to callback
             }
         }
-
-        internalCallbacks.clear()
-        internalCallbacks.putAll(newCallbacks)
     }
 
     private fun isActive(playbackState: PlaybackState?): Boolean {

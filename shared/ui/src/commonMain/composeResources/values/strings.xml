@@ -126,4 +126,26 @@
     <string name="no_thanks">No thanks</string>
     <string name="notification_access_needed">Notification Access Needed</string>
     <string name="notification_access_needed_info">Notification access is required for Rush Mode to automatically change songs and for Synced Lyrics.</string>
+    <string name="double_tap_action">Double-tap action</string>
+    <string name="double_tap_none">Disabled</string>
+    <string name="double_tap_reset_font">Reset font size</string>
+    <string name="double_tap_fullscreen">Toggle fullscreen</string>
+    <string name="double_tap_hide_ui">Toggle hide controls</string>
+    <string name="double_tap_sync">Toggle synced lyrics</string>
+    <string name="scaled_to_fit">scaled to fit</string>
+    <string name="section_labels">Section labels</string>
+    <string name="section_labels_desc">Show verse, chorus, and bridge markers</string>
+    <string name="duet_view">Duet view</string>
+    <string name="duet_view_desc">Alternate left and right for multiple vocal parts</string>
+    <string name="inline_romanization">Word-level romanization</string>
+    <string name="inline_romanization_desc">Show phonetic reading under each word</string>
+    <string name="line_synced_word_highlight">Word-by-word highlight</string>
+    <string name="line_synced_word_highlight_desc">Highlight individual words sequentially in line-synced lyrics</string>
+    <string name="action_buttons_glow">Action buttons glow</string>
+    <string name="action_buttons_glow_desc">Audio-reactive glow behind active Sync and Rush Mode buttons</string>
+    <string name="top_bar_blur">Progressive blur app bars</string>
+    <string name="top_bar_blur_desc">Blur scrolling content behind top app bars (disable for classic solid look)</string>
+    <string name="saved_toolbar_style">Saved page toolbar</string>
+    <string name="toolbar_floating">Floating bar</string>
+    <string name="toolbar_classic_top">Classic top actions</string>
 </resources>

@@ -17,6 +17,7 @@
 package com.shub39.rush.shared.ui.lyrics
 
 import com.shub39.rush.shared.core.enums.CardColors
+import com.shub39.rush.shared.core.enums.DoubleTapAction
 import com.shub39.rush.shared.core.enums.LyricsAlignment
 import com.shub39.rush.shared.core.enums.LyricsBackground
 import com.shub39.rush.shared.core.enums.Sources
@@ -85,4 +86,16 @@ sealed interface LyricsPageAction {
     data class OnHideUIToggle(val enabled: Boolean) : LyricsPageAction
 
     data class OnFitToScreenToggle(val enabled: Boolean) : LyricsPageAction
+
+    data class OnDoubleTapActionChange(val action: DoubleTapAction) : LyricsPageAction
+
+    data class OnShowSectionLabelsChange(val enabled: Boolean) : LyricsPageAction
+
+    data class OnDuetViewChange(val enabled: Boolean) : LyricsPageAction
+
+    data class OnInlineWordRomanizationChange(val enabled: Boolean) : LyricsPageAction
+
+    data class OnLineSyncedWordHighlightChange(val enabled: Boolean) : LyricsPageAction
+
+    data class OnActionButtonsGlowChange(val enabled: Boolean) : LyricsPageAction
 }

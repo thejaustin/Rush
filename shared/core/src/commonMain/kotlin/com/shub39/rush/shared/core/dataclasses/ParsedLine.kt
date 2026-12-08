@@ -23,4 +23,6 @@ data class ParsedLine(
     val agent: String? = null,
     val isBackground: Boolean = false,
     val backgroundLines: List<ParsedLine> = emptyList(),
+    val songPart: String? = null,
+    val romanText: String? = null,
 )

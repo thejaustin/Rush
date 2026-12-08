@@ -29,7 +29,6 @@ import com.shub39.rush.shared.core.listener.MediaListener
 import com.shub39.rush.shared.ui.errorStringRes
 import com.shub39.rush.shared.ui.lyrics.LrcCorrect
 import com.shub39.rush.shared.ui.lyrics.LyricsPageAction
-import com.shub39.rush.shared.ui.sortMapByKeys
 import com.shub39.rush.shared.ui.lyrics.LyricsPageState
 import com.shub39.rush.shared.ui.lyrics.LyricsState
 import com.shub39.rush.shared.ui.lyrics.PlaybackInfo
@@ -40,6 +39,7 @@ import com.shub39.rush.shared.ui.rushmode.RushController
 import com.shub39.rush.shared.ui.rushmode.RushState
 import com.shub39.rush.shared.ui.session.SessionController
 import com.shub39.rush.shared.ui.session.SessionState
+import com.shub39.rush.shared.ui.sortMapByKeys
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
@@ -171,6 +171,24 @@ class LyricsVM(
 
             is LyricsPageAction.OnFitToScreenToggle ->
                 viewModelScope.launch { lyricsPrefs.updateFitToScreen(action.enabled) }
+
+            is LyricsPageAction.OnDoubleTapActionChange ->
+                viewModelScope.launch { lyricsPrefs.updateDoubleTapAction(action.action) }
+
+            is LyricsPageAction.OnShowSectionLabelsChange ->
+                viewModelScope.launch { lyricsPrefs.updateShowSectionLabels(action.enabled) }
+
+            is LyricsPageAction.OnDuetViewChange ->
+                viewModelScope.launch { lyricsPrefs.updateDuetView(action.enabled) }
+
+            is LyricsPageAction.OnInlineWordRomanizationChange ->
+                viewModelScope.launch { lyricsPrefs.updateInlineWordRomanization(action.enabled) }
+
+            is LyricsPageAction.OnLineSyncedWordHighlightChange ->
+                viewModelScope.launch { lyricsPrefs.updateLineSyncedWordHighlight(action.enabled) }
+
+            is LyricsPageAction.OnActionButtonsGlowChange ->
+                viewModelScope.launch { lyricsPrefs.updateActionButtonsGlow(action.enabled) }
 
             is LyricsPageAction.OnBlurSyncedChange ->
                 viewModelScope.launch { lyricsPrefs.updateBlurSynced(action.pref) }

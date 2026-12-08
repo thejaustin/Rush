@@ -51,6 +51,7 @@ fun SavedPageToolbar(
     onAction: (SavedPageAction) -> Unit,
     onNavigateToLyrics: () -> Unit,
     onOpenSearchSheet: () -> Unit,
+    showRushMode: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -69,12 +70,14 @@ fun SavedPageToolbar(
             Spacer(modifier = Modifier.weight(1f))
         }
 
-        RushModeToggle(
-            state = state,
-            notificationAccess = notificationAccess,
-            onAction = onAction,
-            onNavigateToLyrics = onNavigateToLyrics,
-        )
+        if (showRushMode) {
+            RushModeToggle(
+                state = state,
+                notificationAccess = notificationAccess,
+                onAction = onAction,
+                onNavigateToLyrics = onNavigateToLyrics,
+            )
+        }
 
         SearchFab(onClick = onOpenSearchSheet)
     }

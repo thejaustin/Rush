@@ -99,6 +99,15 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import rush.shared.ui.generated.resources.*
 
+private val sectionHeaderRegex = Regex("""^\[[^\]]{1,48}\]$""")
+
+private fun isBracketedSectionHeader(line: String): Boolean {
+    val trimmed = line.trim()
+    if (!sectionHeaderRegex.matches(trimmed)) return false
+    val inner = trimmed.removePrefix("[").removeSuffix("]").trim()
+    return inner.isNotEmpty() && !inner.equals("INSTRUMENTAL", ignoreCase = true)
+}
+
 @Composable
 fun PlainLyrics(
     state: LyricsPageState,
@@ -112,7 +121,13 @@ fun PlainLyrics(
 ) {
     val song = (state.lyricsState as? LyricsState.Loaded)?.song ?: return
     val items = if (state.source == Sources.LRCLIB) song.lyrics else song.geniusLyrics
-    val nonEmptyItems = remember(items) { items?.filter { it.value.isNotBlank() } ?: emptyList() }
+    val nonEmptyItems =
+        remember(items, state.showSectionLabels) {
+            items
+                ?.filter { it.value.isNotBlank() }
+                ?.filter { state.showSectionLabels || !isBracketedSectionHeader(it.value) }
+                ?: emptyList()
+        }
     val shouldAutoFetch =
         state.source == Sources.GENIUS &&
             nonEmptyItems.isEmpty() &&
@@ -208,6 +223,16 @@ private fun PlainLyricsList(
         // plain lyrics with logic
         if (items.isNotEmpty()) {
             items(items = items, key = { it.key }, contentType = { "lyric" }) {
+                val trimmed = it.value.trim()
+                if (state.showSectionLabels && isBracketedSectionHeader(trimmed)) {
+                    SectionLabel(
+                        label = trimmed.removePrefix("[").removeSuffix("]").trim(),
+                        color = cardContent,
+                        alignment = textPrefs.lyricsAlignment,
+                    )
+                    return@items
+                }
+
                 val isSelected = state.selectedLines.contains(it.key)
                 val containerColor by
                     animateColorAsState(

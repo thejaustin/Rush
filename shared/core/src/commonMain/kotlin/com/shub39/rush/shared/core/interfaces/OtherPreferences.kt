@@ -19,6 +19,7 @@ package com.shub39.rush.shared.core.interfaces
 import com.shub39.rush.shared.core.enums.AppTheme
 import com.shub39.rush.shared.core.enums.Fonts
 import com.shub39.rush.shared.core.enums.PaletteStyle
+import com.shub39.rush.shared.core.enums.SavedToolbarStyle
 import com.shub39.rush.shared.core.enums.SortOrder
 import kotlinx.coroutines.flow.Flow
 
@@ -56,4 +57,12 @@ interface OtherPreferences {
     fun getRushModeFlow(): Flow<Boolean>
 
     suspend fun updateRushMode(enabled: Boolean)
+
+    fun getTopBarBlurFlow(): Flow<Boolean>
+
+    suspend fun updateTopBarBlur(enabled: Boolean)
+
+    fun getSavedToolbarStyleFlow(): Flow<SavedToolbarStyle>
+
+    suspend fun updateSavedToolbarStyle(style: SavedToolbarStyle)
 }
