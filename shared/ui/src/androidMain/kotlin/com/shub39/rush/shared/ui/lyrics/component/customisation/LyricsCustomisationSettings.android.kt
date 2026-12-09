@@ -46,6 +46,7 @@ import rush.shared.ui.generated.resources.max_lines
 import rush.shared.ui.generated.resources.others
 import rush.shared.ui.generated.resources.romanization
 import rush.shared.ui.generated.resources.romanization_desc
+import rush.shared.ui.generated.resources.unlimited
 
 actual fun LazyListScope.otherOptions(
     state: LyricsPageState,
@@ -76,13 +77,22 @@ actual fun LazyListScope.otherOptions(
             )
 
             ListItemCard(shape = middleItemShape()) {
+                val unlimitedLabel = stringResource(Res.string.unlimited)
+                val sliderValue =
+                    if (state.maxLines <= 0) 17f else state.maxLines.coerceIn(2, 16).toFloat()
                 SettingSlider(
                     title = stringResource(Res.string.max_lines),
-                    value = state.maxLines.toFloat(),
-                    onValueChange = { onAction(LyricsPageAction.OnMaxLinesChange(it.toInt())) },
-                    valueToShow = state.maxLines.toString(),
-                    steps = 13,
-                    valueRange = 2f..16f,
+                    value = sliderValue,
+                    onValueChange = { raw ->
+                        val rounded = raw.toInt()
+                        onAction(
+                            LyricsPageAction.OnMaxLinesChange(if (rounded >= 17) 0 else rounded)
+                        )
+                    },
+                    valueToShow =
+                        if (state.maxLines <= 0) unlimitedLabel else state.maxLines.toString(),
+                    steps = 14,
+                    valueRange = 2f..17f,
                 )
             }
 

@@ -16,11 +16,16 @@
  */
 package com.shub39.rush.shared.ui.lyrics.component
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -47,6 +52,7 @@ data class ActionsState(
     val sync: Boolean,
     val rushEnabled: Boolean,
     val fitToScreen: Boolean,
+    val maxLines: Int = 6,
 )
 
 @Composable
@@ -226,6 +232,21 @@ fun Actions(
     }
 
     if (state.selectedLines.isNotEmpty()) {
+        val countLabel =
+            if (state.maxLines <= 0) "${state.selectedLines.size}"
+            else "${state.selectedLines.size}/${state.maxLines}"
+        Surface(
+            shape = CircleShape,
+            color = cardContent.copy(alpha = 0.16f),
+            contentColor = cardContent,
+        ) {
+            Text(
+                text = countLabel,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+
         IconButton(onClick = { onShare() }) {
             Icon(painter = painterResource(Res.drawable.share), contentDescription = "Share")
         }

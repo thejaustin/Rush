@@ -92,7 +92,7 @@ fun CoupletShareCard(
                     Spacer(modifier = Modifier.padding(pxToDp(8)))
 
                     Text(
-                        text = sortedLines.values.elementAtOrNull(1) ?: "...",
+                        text = sortedLines.values.drop(1).joinToString("\n").ifEmpty { "..." },
                         style =
                             MaterialTheme.typography.displaySmall
                                 .copy(fontFamily = lyricsFont)

@@ -148,4 +148,5 @@
     <string name="saved_toolbar_style">Saved page toolbar</string>
     <string name="toolbar_floating">Floating bar</string>
     <string name="toolbar_classic_top">Classic top actions</string>
+    <string name="unlimited">Unlimited</string>
 </resources>

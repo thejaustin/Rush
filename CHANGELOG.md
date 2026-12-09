@@ -5,6 +5,7 @@
 - Added Look & Feel UI design toggles: Progressive Blur vs Classic Solid App Bars, and Floating vs Classic Top Saved Page Toolbar
 - Restored Lyrics UI variants: optional Word-by-Word Highlight for line-synced lyrics and Audio-Reactive Glow on Sync / Rush Mode action buttons
 - Completed lyrics features: Pinch-to-Zoom font size with HUD, configurable Double-Tap Action (Reset font size, Fullscreen, Hide controls, Sync), Duet View alignment, Section Labels (TTML & bracketed plain lyrics), and Word-Level Romanization
+- Extended share card line selection: Max Lines slider now supports 2–16 or Unlimited, live selection counter badge, multi-line & CardFit support across all text share card themes (including Quote, Couplet, and Brat), and auto-fit inside fullscreen 9:16 exports
 - Improved Android MediaListener reliability for background Spotify sessions on Samsung OneUI
 
 ## 7.5.4

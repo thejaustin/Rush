@@ -160,9 +160,13 @@ class LyricsVM(
                 viewModelScope.launch { lyricsPrefs.setFullScreen(action.pref) }
 
             is LyricsPageAction.OnMaxLinesChange -> {
-                sessionController.setSelectedLines(
-                    sessionController.state.value.selectedLines.sortMapByKeys(take = action.lines)
-                )
+                if (action.lines > 0) {
+                    sessionController.setSelectedLines(
+                        sessionController.state.value.selectedLines.sortMapByKeys(
+                            take = action.lines
+                        )
+                    )
+                }
                 viewModelScope.launch { lyricsPrefs.updateMaxLines(action.lines) }
             }
 

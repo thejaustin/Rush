@@ -103,7 +103,7 @@ fun QuoteShareCard(
                     Spacer(modifier = Modifier.padding(pxToDp(16)))
 
                     Text(
-                        text = sortedLines.values.firstOrNull() ?: "Woah...",
+                        text = sortedLines.values.joinToString("\n").ifEmpty { "Woah..." },
                         style =
                             MaterialTheme.typography.displayMedium
                                 .copy(fontFamily = lyricsFont)

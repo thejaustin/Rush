@@ -369,7 +369,9 @@ private fun CardFrame(
             },
         color = canvasColor,
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            ScaledToFit(allowUpscale = false) { content() }
+        }
     }
 }
 
@@ -430,7 +432,7 @@ private fun CardSwitcher(
 
             QUOTE ->
                 QuoteShareCard(
-                    modifier = cardModifier,
+                    modifier = multiLineModifier,
                     song = state.songDetails,
                     sortedLines = state.selectedLines,
                     cardColors = cardColor,
@@ -440,7 +442,7 @@ private fun CardSwitcher(
 
             COUPLET ->
                 CoupletShareCard(
-                    modifier = cardModifier,
+                    modifier = multiLineModifier,
                     song = state.songDetails,
                     sortedLines = state.selectedLines,
                     cardColors = cardColor,
@@ -471,7 +473,7 @@ private fun CardSwitcher(
 
             BRAT ->
                 BratShareCard(
-                    modifier = cardModifier,
+                    modifier = multiLineModifier,
                     song = state.songDetails,
                     sortedLines = state.selectedLines,
                     cardColors = cardColor,

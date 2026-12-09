@@ -118,14 +118,19 @@ fun SharePageEdit(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item {
+            val unlimitedLabel = stringResource(Res.string.unlimited)
+            val sliderValue = if (maxLines <= 0) 17f else maxLines.coerceIn(2, 16).toFloat()
             ListItemCard(shape = detachedItemShape()) {
                 SettingSlider(
                     title = stringResource(Res.string.max_lines),
-                    value = maxLines.toFloat(),
-                    onValueChange = { onMaxLinesChange(it.toInt()) },
-                    valueToShow = maxLines.toString(),
-                    steps = 13,
-                    valueRange = 2f..16f,
+                    value = sliderValue,
+                    onValueChange = { raw ->
+                        val rounded = raw.toInt()
+                        onMaxLinesChange(if (rounded >= 17) 0 else rounded)
+                    },
+                    valueToShow = if (maxLines <= 0) unlimitedLabel else maxLines.toString(),
+                    steps = 14,
+                    valueRange = 2f..17f,
                 )
             }
         }
@@ -274,16 +279,7 @@ fun SharePageEdit(
 
         item {
             AnimatedVisibility(
-                visible =
-                    state.cardTheme in
-                        listOf(
-                            CardTheme.SPOTIFY,
-                            CardTheme.RUSHED,
-                            CardTheme.HYPNOTIC,
-                            CardTheme.VERTICAL,
-                            CardTheme.CHAT,
-                            CardTheme.MESSY,
-                        ),
+                visible = state.cardTheme != CardTheme.ALBUM_ART,
                 modifier = Modifier.fillParentMaxWidth(),
             ) {
                 ListItemCard(shape = middleItemShape()) {

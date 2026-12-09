@@ -246,6 +246,7 @@ fun LyricsPageContent(
                 state.sync,
                 state.rushEnabled,
                 state.fitToScreen,
+                state.maxLines,
             ) {
                 ActionsState(
                     song = loadedSong,
@@ -255,6 +256,7 @@ fun LyricsPageContent(
                     sync = state.sync,
                     rushEnabled = state.rushEnabled,
                     fitToScreen = state.fitToScreen,
+                    maxLines = state.maxLines,
                 )
             }
 

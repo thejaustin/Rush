@@ -14,8 +14,8 @@ Last synced with upstream **7.5.4**. Fork versions look like `7.5.4-p1`: the ups
 | Genius lyrics in GitHub builds | Needs a private API key that only the Play build has ([#317](https://github.com/shub39/Rush/issues/317) is still open) | Loads the song page in a built-in browser view on Android, no key needed. If that fails there's an "Open on Genius" button |
 | False `[INSTRUMENTAL]` lyrics saved by older versions ([#313](https://github.com/shub39/Rush/issues/313)) | Stay saved | Fetched again the next time you open Genius lyrics |
 | Chat share card | Removed | Kept |
-| Share card fit option | Not available | Scale a card to fit, including multi-line themes |
-| Lines on a share card | No limit | Max Lines slider, so you pick the limit |
+| Share card fit option | Not available | Scale a card to fit across all text share card themes (including Quote, Couplet, Brat, Chat, and Messy), plus auto-fit inside fullscreen 9:16 exports |
+| Lines on a share card | Always unlimited | Configurable Max Lines slider (2–16 or Unlimited) with live selection count badge |
 | Share card preview | Long cards can sit behind the toolbar | Leaves room for the toolbar |
 | App UI style toggles | Single layout | Toggle Progressive Blur vs Classic Solid app bars, and Floating vs Classic Top Saved page toolbar |
 | Lyrics visual & reading options | Removed / not present | Optional Word-by-Word highlight for line-synced lyrics, Audio-Reactive Glow on action buttons, Duet View, Section Labels, Word-Level Romanization, Pinch-to-Zoom font size, and configurable Double-Tap actions |

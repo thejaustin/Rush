@@ -97,7 +97,9 @@ fun updateSelectedLines(
     value: String,
     maxSelections: Int = 6,
 ): Map<Int, String> {
-    return if (!selectedLines.contains(key) && selectedLines.size < maxSelections) {
+    return if (
+        !selectedLines.contains(key) && (maxSelections <= 0 || selectedLines.size < maxSelections)
+    ) {
         selectedLines.plus(key to value)
     } else {
         selectedLines.minus(key)
